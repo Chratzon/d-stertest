@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Funzel und der Farbdieb</title>
+<meta name="theme-color" content="#221f29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: verspieltes Bilderbuch-Abenteuer, abends am Sofa gespielt
+   IDEA: ein Klick-Abenteuer, in dem die Farbe selbst die Belohnung ist
+   PICTURE: handgezeichnete SVG-Szenen, die mit jedem Rätsel bunter werden
+   COLOUR+TYPE: Nachtviolett-Gehäuse, Laternengelb als Akzent, Fredoka
+   LAYOUT: Bühne oben, Inventar darunter; im Querformat Inventar seitlich */
+:root{color-scheme:dark;--bg:#221f29;--panel:#2f2b38;--panel2:#3a3545;--tx:#f6f1e7;--muted:#b7afc4;--acc:#ffd46b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#353042 0%,var(--bg) 70%);color:var(--tx);font:16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="palcss"></style>
+</head>
+<body>
+
+<style>
+#app{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100dvh;gap:10px;padding:10px}
+#wrap{position:relative;width:min(100%,calc((100dvh - 128px) * 16 / 9));container-type:inline-size}
+#stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 0 0 3px #3e3848,0 18px 40px #0008}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.hs{fill:transparent;cursor:pointer}
+.showhs .hs{fill:rgba(255,212,107,.2);stroke:#ffd46b;stroke-width:3;stroke-dasharray:9 7}
+#lbl{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);background:#1c1922dd;padding:4px 14px;border-radius:99px;font-size:clamp(12px,2.1cqw,18px);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+#lbl.on{opacity:1}
+#lbl b{color:var(--acc);font-weight:600}
+#dlgw{position:absolute;inset:0;display:flex;align-items:flex-end;padding:2.2%;cursor:pointer}
+#dlg{width:100%;display:flex;gap:12px;align-items:flex-start;background:#1b1821ee;border:2px solid #4a4356;border-radius:16px;padding:10px 14px;animation:pop .18s ease-out}
+#dlg .pic{flex:none;width:clamp(42px,8cqw,70px);aspect-ratio:1;border-radius:12px;background:#2f2b38;overflow:hidden}
+#dlg .pic svg{width:100%;height:100%;display:block}
+#dlg .who{font-weight:600;font-size:clamp(12px,1.9cqw,16px)}
+#dlg .txt{font-size:clamp(14px,2.35cqw,21px);line-height:1.32}
+#dlg.nar .txt{font-style:italic;color:#e7e0f0}
+#dlg .more{margin-left:auto;align-self:flex-end;color:var(--acc);animation:bob 1s ease-in-out infinite}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+@keyframes bob{50%{transform:translateY(3px)}}
+.flash{position:absolute;inset:0;pointer-events:none;animation:flash 1.4s ease-out forwards}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.glit{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.flick{animation:fl .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes fl{to{transform:scaleY(1.12) scaleX(.94)}}
+.zz{font:600 20px Fredoka,sans-serif;fill:#fff;animation:tw 2s infinite}
+.atch{font:700 26px Fredoka,sans-serif;animation:tw 1.2s infinite}
+</style>
+<div id="app">
+  <div id="wrap">
+    <div id="stage">
+      <svg id="scene" viewBox="0 0 800 450" aria-label="Spielszene"></svg>
+      <div id="lbl"></div>
+    </div>
+    <div id="dlgw" class="hide"><div id="dlg"></div></div>
+  </div>
+
+<style>
+#side{width:min(100%,calc((100dvh - 128px) * 16 / 9));display:flex;gap:10px;align-items:center}
+#inv{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.slot{flex:none;width:58px;height:58px;border-radius:14px;background:var(--panel);border:2px solid #403a4c;padding:5px;cursor:pointer;transition:transform .12s,border-color .12s}
+.slot svg{width:100%;height:100%;display:block}
+.slot.sel{border-color:var(--acc);background:var(--panel2);transform:translateY(-3px)}
+.slot.empty{cursor:default;opacity:.5}
+.slot.new{animation:pop .4s ease-out}
+#btns{display:flex;gap:8px}
+.btn{height:50px;min-width:50px;padding:0 12px;border-radius:14px;border:0;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);cursor:pointer;gap:1px}
+.btn svg{width:22px;height:22px}
+.btn:focus-visible,.slot:focus-visible,.big:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.hint{color:var(--acc)}
+@media (orientation:landscape) and (max-height:640px){
+  #app{flex-direction:row;padding:6px;gap:8px}
+  #wrap{width:min(calc(100vw - 168px),calc((100dvh - 12px) * 16 / 9))}
+  #side{width:150px;height:calc(100dvh - 12px);flex-direction:column;align-items:stretch;justify-content:center}
+  #inv{flex:none;display:grid;grid-template-columns:repeat(2,58px);justify-content:center;overflow:auto;max-height:calc(100dvh - 140px)}
+  #btns{display:grid;grid-template-columns:repeat(2,1fr)}
+}
+@media (orientation:portrait) and (max-width:700px){#side{flex-direction:column;align-items:stretch}#inv{justify-content:center;flex-wrap:wrap}#btns{justify-content:center}#dlgw{position:static;padding:10px 0 0}#dlg .txt{font-size:17px}#dlg .who{font-size:14px}#dlg .pic{width:54px}.slot{width:52px;height:52px}#inv{gap:7px}}
+</style>
+  <div id="side">
+    <div id="inv" aria-label="Inventar"></div>
+    <div id="btns">
+      <button class="btn hint" id="bHint" aria-label="Tipp von Funzel"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 20h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tipp</span></button>
+      <button class="btn" id="bShow" aria-label="Klickbare Stellen zeigen"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>Zeigen</span></button>
+      <button class="btn" id="bSnd" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ton</span></button>
+      <button class="btn" id="bMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menü</span></button>
+    </div>
+  </div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#title{background:#1a1720;overflow:hidden}
+#title>svg{position:absolute;inset:0;width:100%;height:100%;filter:blur(3px) brightness(.55);transform:scale(1.06)}
+.tcard{position:relative;text-align:center;max-width:560px}
+.tcard .lamp{width:clamp(80px,18vh,130px);margin:0 auto;display:block;animation:bob 2.4s ease-in-out infinite}
+.tcard h1{margin:6px 0 0;font-size:clamp(40px,9vw,72px);line-height:1;font-weight:700;letter-spacing:.5px;color:#ffd46b;text-shadow:0 4px 0 #0006}
+.tcard h2{margin:4px 0 14px;font-size:clamp(20px,4.4vw,32px);font-weight:500;line-height:1.1}
+.tcard h2 span{transition:color 1s}
+.tcard p{margin:0 auto 18px;color:#ddd5e8;max-width:420px;font-size:16px}
+.big{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;margin:5px;border-radius:99px;border:0;background:#ffd46b;color:#2a2233;font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #b08a2e}
+.big.sec{background:#3a3545;color:var(--tx);box-shadow:0 4px 0 #1d1a23}
+.big:active{transform:translateY(3px);box-shadow:none}
+.tcard small{display:block;margin-top:14px;color:#a79fb5;font-size:13px}
+#lock{background:#120f17cc}
+.lockbox{background:#2b2833;border:3px solid #4a6fa5;border-radius:20px;padding:18px 20px;text-align:center;box-shadow:0 20px 50px #000a}
+.lockbox .lt{font-weight:600;margin-bottom:10px}
+.dials{display:flex;gap:12px;justify-content:center;margin-bottom:12px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:56px;height:44px;border-radius:12px;border:0;background:#3a3545;font-size:20px;cursor:pointer}
+.dial .d{width:56px;height:62px;border-radius:12px;background:#15131a;border:2px solid #4a6fa5;font-size:38px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#cfe3ff}
+.lockbox.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#end{background:#1a1720ee;overflow:hidden}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div id="title" class="ov">
+  <svg id="tsvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="tcard">
+    <svg class="lamp" id="tlamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
+    <h1>Funzel</h1>
+    <h2 id="tsub"><span>und</span> <span>der</span> <span>Farbdieb</span></h2>
+    <p>Über Nacht ist Kleinbrunn grau geworden. Finde heraus, wer die Farben gestohlen hat – und hol sie zurück!</p>
+    <div>
+      <button class="big" id="bCont">Weiterspielen</button>
+      <button class="big" id="bNew">Neues Spiel</button>
+    </div>
+    <small>Ein kleines Klick-Abenteuer · am schönsten im Querformat</small>
+  </div>
+</div>
+
+<div id="lock" class="ov hide">
+  <div class="lockbox" id="lockbox">
+    <div class="lt">Zahlenschloss am blauen Hahn</div>
+    <div class="dials" id="dials"></div>
+    <button class="big sec" id="lockNo">Zurück</button>
+    <button class="big" id="lockOk">Aufdrehen</button>
+  </div>
+</div>
+
+<div id="end" class="ov hide">
+  <div class="tcard">
+    <svg class="lamp" id="elamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
+    <h1 style="color:#ff9cc2">Geschafft!</h1>
+    <h2>Kleinbrunn ist wieder bunt.</h2>
+    <p id="etime"></p>
+    <button class="big" id="bAgain">Nochmal spielen</button>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Farben: jede Farbe hängt an den Grundfarben r / y / b ---------- */
+const PAL={
+ sky:['#9ad8ff','b'],sun:['#ffd43b','y'],cloud:['#ffffff',''],
+ hill:['#86c95f','yb'],hill2:['#62ad4b','yb'],tree:['#3f8f3a','yb'],trunk:['#7a4a2a','ry'],
+ cobble:['#c6c0b8',''],cobble2:['#aaa39a',''],stone:['#bdb8b0',''],stone2:['#8f8a84',''],stone3:['#6d6964',''],
+ wallPink:['#f6b8b0','r'],wallCream:['#f5e6c4','y'],wallBlue:['#a8c8ec','b'],
+ timber:['#6e4024','ry'],roofRed:['#cf4630','r'],roofBlue:['#46679e','b'],roofPurple:['#7e509f','rb'],
+ door:['#8c4c29','ry'],doorGreen:['#3d7d58','yb'],winLit:['#ffe7a0','y'],glass:['#c4e6f7','b'],
+ water:['#4aa6dc','b'],brezel:['#c47a33','ry'],
+ red:['#e23b3f','r'],yellow:['#ffd23f','y'],blue:['#3a7bd5','b'],green:['#4caf50','yb'],purple:['#8e5bbf','rb'],orange:['#f28a24','ry'],pink:['#ff9cc2','r'],
+ skin:['#f3c9a1','ry'],cheek:['#f29a9a','r'],hair:['#8a5a36','ry'],grayhair:['#e4e2df',''],
+ apron:['#ef6f86','r'],dress:['#5b8fd6','b'],linsCoat:['#5c8a4f','yb'],grafCoat:['#4b4b57',''],grafHat:['#2e2e36',''],
+ metal:['#a3acb6',''],metal2:['#737c87',''],rust:['#b2582a','ry'],brass:['#d6aa45','y'],
+ wood:['#b5793f','ry'],wood2:['#8f5a2b','ry'],wood3:['#d9a364','ry'],floor:['#c89a63','ry'],tile:['#efe3cb','y'],tile2:['#ddc9a6','y'],
+ fireOr:['#ff8a1f','ry'],fireYe:['#ffd23f','y'],brick:['#bd5a3c','r'],brick2:['#963f2c','r'],
+ pigeon:['#a7aeb7',''],pigeonNeck:['#6fae8e','yb'],goose:['#fbfbf6',''],beak:['#f39a1e','ry'],
+ paper:['#fbf6e8',''],ink:['#33303a',''],white:['#ffffff',''],dark:['#34313c',''],ribbon:['#e23b3f','r'],
+ funzel:['#ffd46b','y'],lampframe:['#3e3a46','']
+};
+let pc='';for(const k in PAL)pc+=`.k-${k}{fill:var(--${k})}.t-${k}{stroke:var(--${k})}`;
+pc+='[class^="k-"],[class^="t-"]{transition:fill 1.8s ease,stroke 1.8s ease}';
+document.getElementById('palcss').textContent=pc;
+
+const S={scene:'markt',inv:[],f:{},col:{r:false,y:false,b:false},sel:null,t:0};
+const KEY='funzel-farbdieb-v1';
+const $=id=>document.getElementById(id);
+const svg=$('scene');
+
+function grey(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const l=(.299*r+.587*g+.114*b)*.9+12;const c=v=>Math.max(0,Math.min(255,Math.round(v)));return `rgb(${c(l-4)},${c(l-2)},${c(l+5)})`}
+function applyColors(){const st=document.documentElement.style;for(const k in PAL){const [hex,ch]=PAL[k];st.setProperty('--'+k,[...ch].every(c=>S.col[c])?hex:grey(hex))}}
+
+/* ---------- Zeichen-Helfer ---------- */
+const OL='stroke="#2a2630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const k=c=>`class="k-${c}" ${OL}`;
+const kn=c=>`class="k-${c}"`;
+const ln=(d,w=2.5)=>`<path d="${d}" fill="none" stroke="#2a2630" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tl=(d,c,w)=>`<path d="${d}" fill="none" class="t-${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const BREZ='M-9 9 C-20 4 -18 -12 -6 -10 C0 -9 0 -2 0 2 C0 -2 0 -9 6 -10 C18 -12 20 4 9 9 M-9 9 L5 -1 M9 9 L-5 -1';
+const brezel=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="${BREZ}" fill="none" stroke="#2a2630" stroke-width="8" stroke-linecap="round"/><path d="${BREZ}" fill="none" class="t-brezel" stroke-width="4.6" stroke-linecap="round"/></g>`;
+const pigeon=(x,y,fl=1)=>`<g transform="translate(${x} ${y}) scale(${fl} 1)"><path d="M-14 0 L-28 -4 L-26 6 Z" ${k('pigeon')}/><ellipse rx="16" ry="11" ${k('pigeon')}/>${ln('M-5 -3 Q2 5 10 -1',2)}<path d="M7 -7 Q13 -1 19 -7 L17 -12 Z" ${kn('pigeonNeck')}/><circle cx="14" cy="-12" r="7" ${k('pigeon')}/><path d="M20 -13 L27 -11 L20 -9 Z" ${k('beak')}/><circle cx="16" cy="-14" r="1.6" fill="#2a2630"/>${tl('M-3 10 L-4 16 M4 10 L5 16','pink',2.5)}</g>`;
+const gear=(x,y,r)=>{let t='';for(let i=0;i<8;i++)t+=`<rect x="${-r*.24}" y="${-r*1.32}" width="${r*.48}" height="${r*.55}" rx="1.5" transform="rotate(${i*45})" ${kn('brass')} stroke="#2a2630" stroke-width="1.8"/>`;return `<g transform="translate(${x} ${y})">${t}<circle r="${r}" ${k('brass')}/><circle r="${r*.38}" ${k('paper')}/></g>`};
+const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=".95"><ellipse cx="0" cy="0" rx="46" ry="18" ${kn('cloud')}/><circle cx="-14" cy="-10" r="18" ${kn('cloud')}/><circle cx="14" cy="-14" r="22" ${kn('cloud')}/></g>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-10" width="16" height="70" ${k('trunk')}/><circle cx="0" cy="-30" r="40" ${k('tree')}/><circle cx="-28" cy="-6" r="26" ${k('tree')}/><circle cx="28" cy="-8" r="28" ${k('tree')}/></g>`;
+const bush=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-18" cy="0" r="20" ${k('hill2')}/><circle cx="16" cy="-2" r="22" ${k('hill2')}/><circle cx="0" cy="-14" r="22" ${k('hill2')}/></g>`;
+function arrow(x,y,dir){const a={r:0,d:90,l:180,u:-90}[dir];return `<g transform="translate(${x} ${y}) rotate(${a})" pointer-events="none"><circle r="22" fill="#1b1821" opacity=".55"/><path d="M-5 -10 L7 0 L-5 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+function fog(out){const n=3-S.col.r-S.col.y-S.col.b;if(!n)return '';const o=(out?.11:.07)*n;let g=`<g opacity="${o}" pointer-events="none">`;[[120,130,240,60,40],[520,90,260,70,-50],[300,340,320,60,60],[690,270,200,50,-40]].forEach(([x,y,rx,ry,d],i)=>{g+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#e2e2ea"><animateTransform attributeName="transform" type="translate" values="0 0;${d} 8;0 0" dur="${13+i*3}s" repeatCount="indefinite"/></ellipse>`});return g+'</g>'}
+const allCol=()=>S.col.r&&S.col.y&&S.col.b;
+
+/* ---------- Figuren ---------- */
+function funzelSVG(){const happy=S.col.y;return `<path d="M24 9 a6 6 0 0 1 12 0" fill="none" stroke="#3e3a46" stroke-width="3"/><path d="M19 15 L41 15 L37 8 L23 8 Z" ${k('lampframe')}/>${happy?'<circle cx="30" cy="31" r="26" fill="#ffd46b" opacity=".25"/>':''}<rect x="16" y="15" width="28" height="31" rx="9" ${k('funzel')}/><path d="M16 22 H44 M16 39 H44" stroke="#3e3a46" stroke-width="2"/><circle cx="25" cy="28" r="2.6" fill="#2a2630"/><circle cx="35" cy="28" r="2.6" fill="#2a2630"/>${ln(happy?'M25 33 Q30 38 35 33':'M25 36 Q30 32 35 36',2.4)}<rect x="19" y="46" width="22" height="6" rx="2" ${k('lampframe')}/>`}
+const mehHead=h=>`<circle cx="-29" cy="-6" r="9" ${k('hair')}/><circle cx="29" cy="-6" r="9" ${k('hair')}/><circle r="32" ${k('skin')}/><circle cx="-17" cy="9" r="6" ${kn('cheek')} opacity=".8"/><circle cx="17" cy="9" r="6" ${kn('cheek')} opacity=".8"/><circle cx="-11" cy="-3" r="3.2" fill="#2a2630"/><circle cx="11" cy="-3" r="3.2" fill="#2a2630"/>${ln(h?'M-10 12 Q0 22 10 12':'M-9 17 Q0 11 9 17',3)}<circle cx="-16" cy="-44" r="13" ${k('white')}/><circle cx="16" cy="-44" r="13" ${k('white')}/><circle cx="0" cy="-52" r="16" ${k('white')}/><rect x="-28" y="-38" width="56" height="15" rx="4" ${k('white')}/>`;
+const linsHead=s=>`<rect x="-10" y="24" width="20" height="16" ${k('skin')}/><ellipse cx="-33" cy="-2" rx="10" ry="16" ${k('grayhair')}/><ellipse cx="33" cy="-2" rx="10" ry="16" ${k('grayhair')}/><circle r="33" ${k('skin')}/>${ln('M-23 -17 q8 -6 16 0 M7 -17 q8 -6 16 0',4)}${s?`<circle cx="-13" cy="-4" r="10" class="k-glass" fill-opacity=".55" stroke="#4b4f58" stroke-width="3"/><circle cx="13" cy="-4" r="10" class="k-glass" fill-opacity=".55" stroke="#4b4f58" stroke-width="3"/>${ln('M-3 -5 Q0 -8 3 -5',3)}<circle cx="-13" cy="-4" r="3" fill="#2a2630"/><circle cx="13" cy="-4" r="3" fill="#2a2630"/>`:ln('M-19 -3 q6 -4 12 0 M7 -3 q6 -4 12 0',3)}<ellipse cx="0" cy="7" rx="7" ry="9" ${k('skin')}/><path d="M0 15 Q-13 9 -27 19 Q-14 25 0 19 Q14 25 27 19 Q13 9 0 15Z" ${k('grayhair')}/>${ln(s?'M-6 26 q6 5 12 0':'M-6 28 q6 -3 12 0',2.5)}`;
+const grafHead=e=>`<rect x="-9" y="28" width="18" height="16" ${k('skin')}/><ellipse rx="26" ry="34" ${k('skin')}/><rect x="-24" y="-84" width="48" height="58" rx="5" ${k('grafHat')}/><rect x="-24" y="-42" width="48" height="9" ${kn('stone2')}/><rect x="-40" y="-31" width="80" height="9" rx="4" ${k('grafHat')}/>${e?`<circle cx="-11" cy="-6" r="10" class="k-pink" fill-opacity=".85" ${OL}/><circle cx="11" cy="-6" r="10" class="k-pink" fill-opacity=".85" ${OL}/><circle cx="-11" cy="-6" r="2.5" fill="#2a2630"/><circle cx="11" cy="-6" r="2.5" fill="#2a2630"/>${ln('M-22 -20 q8 -5 16 -1 M6 -21 q8 -4 16 1',3.5)}`:`${ln('M-21 -16 l14 5 M21 -16 l-14 5',4)}<circle cx="-11" cy="-5" r="3" fill="#2a2630"/><circle cx="11" cy="-5" r="3" fill="#2a2630"/>`}<path d="M-2 -4 Q4 18 20 24 Q6 30 -5 21Z" ${k('skin')}/>${e?'':`<circle cx="15" cy="23" r="6" ${k('red')}/>`}${e?ln('M-10 24 Q0 33 10 24',3):'<ellipse cx="-4" cy="27" rx="6" ry="5" fill="#2a2630"/>'}`;
+const gans=(x,y,sl,key)=>`<g transform="translate(${x} ${y})">${tl('M-8 -8 L-8 0 L-17 4 M10 -8 L10 0 L1 4','beak',4.5)}<path d="M-50 -40 Q-62 -62 -38 -62 Q0 -70 30 -50 Q48 -30 30 -10 Q0 0 -30 -12 Q-50 -20 -50 -40Z" ${k('goose')}/>${ln('M-34 -44 Q-8 -32 16 -44',2)}<path d="M18 -55 Q30 -90 22 -110 L40 -112 Q44 -88 34 -50Z" ${k('goose')}/><ellipse cx="33" cy="-118" rx="15" ry="13" ${k('goose')}/><path d="M45 -123 L66 -117 L45 -110Z" ${k('beak')}/>${sl?ln('M29 -121 q4 3 8 0',2.4):'<circle cx="37" cy="-121" r="2.6" fill="#2a2630"/>'+ln('M31 -129 l11 3',2.4)}${tl('M20 -80 Q32 -72 42 -82','ribbon',5)}${key?`<g transform="translate(30 -76)">${ln('M0 0 V12',2)}<circle cy="18" r="6" ${k('brass')}/><circle cy="18" r="2" fill="#2a2630"/><rect x="-2" y="23" width="4" height="15" ${k('brass')}/><rect x="2" y="31" width="6" height="4" ${k('brass')}/></g>`:''}${sl?'<text class="zz" x="52" y="-140">z z Z</text>':''}</g>`;
+
+/* ---------- Gegenstände ---------- */
+const ITEMS={
+ holz:{n:'Holzscheite',ic:()=>[[20,44],[44,44],[32,23]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" ${k('wood')}/><circle cx="${x}" cy="${y}" r="5" ${k('wood3')}/>`).join('')},
+ magnet:{n:'Magnet',ic:()=>`<path d="M13 10 v22 a19 19 0 0 0 38 0 v-22 h-12 v22 a7 7 0 0 1 -14 0 v-22 z" ${k('red')}/><rect x="13" y="8" width="12" height="9" ${k('metal')}/><rect x="39" y="8" width="12" height="9" ${k('metal')}/>`},
+ schnur:{n:'Schnur',ic:()=>`<ellipse cx="30" cy="34" rx="20" ry="15" fill="none" stroke="#2a2630" stroke-width="8"/><ellipse cx="30" cy="34" rx="20" ry="15" fill="none" class="t-wood3" stroke-width="5"/><ellipse cx="30" cy="34" rx="11" ry="8" fill="none" stroke="#2a2630" stroke-width="7"/><ellipse cx="30" cy="34" rx="11" ry="8" fill="none" class="t-wood3" stroke-width="4"/>${ln('M50 34 Q58 48 48 56',6)}${tl('M50 34 Q58 48 48 56','wood3',3.5)}`},
+ angel:{n:'Magnetangel',ic:()=>`${ln('M32 4 V34',4)}${tl('M32 4 V34','wood3',2)}<path d="M20 34 v10 a12 12 0 0 0 24 0 v-10 h-8 v10 a4 4 0 0 1 -8 0 v-10 z" ${k('red')}/><rect x="20" y="33" width="8" height="6" ${k('metal')}/><rect x="36" y="33" width="8" height="6" ${k('metal')}/>`},
+ brille:{n:'Linsners Brille',ic:()=>`${ln('M8 30 L2 24 M56 30 L62 24',3)}<circle cx="20" cy="34" r="12" class="k-glass" fill-opacity=".7" stroke="#4b4f58" stroke-width="4"/><circle cx="44" cy="34" r="12" class="k-glass" fill-opacity=".7" stroke="#4b4f58" stroke-width="4"/>${ln('M29 32 Q32 28 35 32',3.5)}<path d="M14 30 l4 -4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`},
+ oel:{n:'Ölkännchen',ic:()=>`${ln('M38 30 L58 14',5)}${tl('M38 30 L58 14','metal2',2.5)}<path d="M12 54 L16 28 Q28 20 40 28 L44 54Z" ${k('metal')}/><rect x="24" y="16" width="8" height="8" ${k('metal2')}/><path d="M58 20 q4 6 0 9 q-4 -3 0 -9" ${k('brass')}/>`},
+ brezel:{n:'Frische Brezel',ic:()=>brezel(32,32,1.55)},
+ kurbel:{n:'Kurbel',ic:()=>`<rect x="8" y="26" width="12" height="12" ${k('metal2')}/><rect x="16" y="28" width="30" height="8" ${k('metal')}/><rect x="41" y="12" width="11" height="28" rx="5" ${k('red')}/>`},
+ schluessel:{n:'Großer Schlüssel',ic:()=>`<circle cx="18" cy="32" r="12" ${k('brass')}/><circle cx="18" cy="32" r="5" ${k('dark')}/><rect x="28" y="29" width="28" height="7" ${k('brass')}/><rect x="45" y="35" width="5" height="9" ${k('brass')}/><rect x="52" y="35" width="4" height="6" ${k('brass')}/>`},
+ scherbe:{n:'Rote Glasscherbe',ic:()=>`<path d="M14 52 L28 8 L52 40 L34 46Z" ${k('red')}/><path d="M26 18 L22 34" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`},
+ rosa:{n:'Rosarote Brille',ic:()=>`${ln('M8 30 L2 24 M56 30 L62 24',3)}<circle cx="20" cy="34" r="12" ${k('pink')}/><circle cx="44" cy="34" r="12" ${k('pink')}/>${ln('M29 32 Q32 28 35 32',3.5)}<path d="M14 30 l4 -4 M38 30 l4 -4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`}
+};
+
+/* ---------- Spiel-Helfer ---------- */
+const has=i=>S.inv.includes(i);
+let fresh=null;
+function give(i){if(!has(i)){S.inv.push(i);fresh=i}sfx('get');renderInv()}
+function drop(i){S.inv=S.inv.filter(x=>x!==i);if(S.sel===i)S.sel=null;renderInv()}
+const F=t=>talk([['funzel',t]]);
+const N=t=>talk([['',t]]);
+const NOPE=['Das passt nicht so recht.','Hm, nein. Das bringt nichts.','Ich glaube nicht, dass das hilft.','Netter Versuch, Partner!'];
+function go(sc){S.scene=sc;S.sel=null;hideLbl();render();save();sfx('step');const e=SC[sc].enter;if(e)e()}
+function release(ch,line){
+ S.col[ch]=true;render();save();
+ requestAnimationFrame(()=>requestAnimationFrame(applyColors));
+ const fl=document.createElement('div');fl.className='flash';fl.style.background={r:'#e23b3f',y:'#ffd23f',b:'#3a7bd5'}[ch];$('stage').appendChild(fl);setTimeout(()=>fl.remove(),1500);
+ sfx('color');
+ const L=[['',line],['funzel',{r:'ROT ist frei! Schau mal durchs Fenster – die Dächer, die Blumen, alles leuchtet!',y:'GELB ist frei! Und ich … ich strahle wieder! Juhuu!',b:'BLAU ist frei! Der Himmel ist zurück!'}[ch]]];
+ const c=S.col,n=c.r+c.y+c.b;
+ if(n===2){L.push(['funzel',c.r&&c.y?'Und wo Rot und Gelb zusammenkommen, wird es Orange. Sogar Braun ist wieder da!':c.y&&c.b?'Gelb und Blau zusammen ergibt Grün – die Bäume sind zurück!':'Rot und Blau zusammen ergibt Lila!'])}
+ if(n===3){L.push(['','Der Grauomat stottert, hustet … und bleibt mit einem letzten Pffft stehen.'],['funzel','Alle Farben sind frei! Und schau – die Nebelwand auf der Treppe löst sich auf!'])}
+ talk(L);
+}
+
+/* ---------- Szenen ---------- */
+function bunting(){const P0=[232,150],P1=[380,212],P2=[528,160],C=['red','yellow','blue','green','orange','purple'];let s=ln(`M${P0} Q${P1} ${P2}`,2);for(let i=1;i<12;i++){const t=i/12,u=1-t,x=u*u*P0[0]+2*u*t*P1[0]+t*t*P2[0],y=u*u*P0[1]+2*u*t*P1[1]+t*t*P2[1];s+=`<path d="M${(x-9).toFixed(1)} ${y.toFixed(1)} L${(x+9).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y+18).toFixed(1)}Z" class="k-${C[i%6]}" stroke="#2a2630" stroke-width="1.5" stroke-linejoin="round"/>`}return s}
+function marktBg(){
+ const f=S.f;let s=`<rect width="800" height="450" ${kn('sky')}/><circle cx="420" cy="62" r="30" ${kn('sun')}/>`+cloud(120,52,1)+cloud(580,40,.8);
+ s+=`<path d="M0 262 Q120 205 260 240 T520 232 Q640 180 800 214 V450 H0Z" ${kn('hill2')}/>`;
+ s+=`<rect x="712" y="96" width="46" height="142" ${k('stone')}/><path d="M705 100 L735 40 L765 100Z" ${k('roofPurple')}/><rect x="728" y="124" width="14" height="22" rx="7" ${k('dark')}/>`;
+ if(!allCol())s+=`<g opacity=".8">${[[760,70,9],[772,52,12],[786,30,15]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9a99a2"/>`).join('')}</g>`;
+ s+=`<path d="M704 304 Q742 272 726 238 L746 238 Q772 276 800 300 V310Z" ${kn('wood3')}/>`;
+ s+=`<rect y="300" width="800" height="150" ${kn('cobble')}/>`;
+ let cb='';for(let r=0,y=318;y<450;y+=22,r++)for(let x=r%2*20;x<810;x+=40)cb+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="5.5"/>`;s+=`<g ${kn('cobble2')}>${cb}</g>`;
+ s+=tree(272,240,.95);
+ // Bäckerei
+ s+=`<rect x="58" y="70" width="22" height="42" ${k('brick')}/><rect x="25" y="135" width="200" height="190" ${k('wallPink')}/><path d="M10 142 L125 58 L240 142Z" ${k('roofRed')}/>`;
+ s+=`<rect x="25" y="135" width="200" height="8" ${k('timber')}/><rect x="25" y="190" width="200" height="8" ${k('timber')}/><rect x="25" y="135" width="8" height="190" ${k('timber')}/><rect x="217" y="135" width="8" height="190" ${k('timber')}/>`;
+ s+=`<rect x="44" y="148" width="30" height="36" ${k('winLit')}/>${ln('M59 148 V184 M44 166 H74',2)}<rect x="176" y="148" width="30" height="36" ${k('winLit')}/>${ln('M191 148 V184 M176 166 H206',2)}`;
+ s+=`<rect x="83" y="152" width="84" height="28" rx="4" ${k('paper')}/><text x="125" y="171" text-anchor="middle" font-size="13" font-weight="700" font-family="Fredoka,sans-serif" ${kn('ink')}>BÄCKEREI</text>`;
+ s+=`<rect x="38" y="210" width="114" height="74" ${k('glass')}/>${ln('M38 248 H152',2)}`+brezel(58,232,.85)+brezel(95,232,.85)+brezel(132,232,.85)+brezel(76,268,.85)+brezel(114,268,.85);
+ s+=`<rect x="34" y="286" width="122" height="14" ${k('wood2')}/>`+[['red',48],['yellow',66],['purple',84],['red',102],['yellow',120],['purple',138]].map(([c,x])=>`<circle cx="${x}" cy="281" r="7" ${k(c)}/><circle cx="${x}" cy="281" r="2.5" ${kn('yellow')}/>`).join('');
+ s+=`<rect x="166" y="218" width="46" height="107" ${k('door')}/><rect x="174" y="226" width="30" height="24" ${k('glass')}/><circle cx="203" cy="276" r="3.5" ${k('brass')}/>`;
+ s+=pigeon(200,104,-1);
+ // Brunnen
+ s+=`<rect x="388" y="240" width="24" height="96" ${k('stone')}/><ellipse cx="400" cy="244" rx="34" ry="9" ${k('stone')}/>${tl('M400 238 Q368 232 366 270 M400 238 Q432 232 434 270','water',4)}`;
+ s+=`<path d="M315 335 L319 378 Q400 397 481 378 L485 335Z" ${k('stone2')}/><ellipse cx="400" cy="335" rx="85" ry="18" ${k('stone')}/><ellipse cx="400" cy="336" rx="73" ry="12" ${kn('water')}/>`;
+ if(!f.brilleGefischt)s+=`<path class="glit" d="M430 333 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z" fill="#fff"/>`;
+ // Werkstatt
+ s+=`<rect x="530" y="150" width="150" height="175" ${k('wallBlue')}/><path d="M515 156 L605 76 L695 156Z" ${k('roofBlue')}/><rect x="530" y="150" width="150" height="8" ${k('timber')}/><rect x="530" y="150" width="8" height="175" ${k('timber')}/><rect x="672" y="150" width="8" height="175" ${k('timber')}/><rect x="530" y="210" width="150" height="8" ${k('timber')}/>`;
+ s+=`<rect x="546" y="164" width="118" height="38" rx="5" ${k('paper')}/>`+gear(561,183,8)+gear(649,183,8)+`<text x="605" y="188" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,sans-serif" ${kn('ink')}>LINSNER</text>`;
+ s+=`<rect x="545" y="226" width="56" height="48" ${k('glass')}/><circle cx="563" cy="250" r="8" fill="none" stroke="#2a2630" stroke-width="3"/><circle cx="583" cy="250" r="8" fill="none" stroke="#2a2630" stroke-width="3"/>${ln('M571 249 Q573 246 575 249',3)}`;
+ s+=`<rect x="614" y="232" width="46" height="93" ${k('doorGreen')}/><circle cx="622" cy="282" r="3.5" ${k('brass')}/>`;
+ s+=bunting();
+ if(!f.holz)s+=[[712,402],[736,402],[760,402],[724,382],[748,382],[736,362]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11.5" ${k('wood')}/><circle cx="${x}" cy="${y}" r="4.5" ${k('wood3')}/>`).join('');
+ s+=`<rect x="34" y="348" width="130" height="8" rx="2" ${k('wood2')}/><rect x="34" y="370" width="130" height="10" rx="2" ${k('wood2')}/><rect x="44" y="378" width="8" height="26" ${k('metal2')}/><rect x="146" y="378" width="8" height="26" ${k('metal2')}/><rect x="72" y="358" width="50" height="13" transform="rotate(-6 97 364)" ${k('paper')}/>${ln('M78 362 H112 M80 367 H104',1.5)}`;
+ s+=pigeon(300,404,1)+pigeon(522,420,-1);
+ return s;
+}
+const SC={
+ markt:{
+  draw:()=>marktBg()+fog(1),
+  hs:()=>{const f=S.f;const a=[
+   {n:'Bäckerei Mehlig',r:[160,212,58,115],go:'baeckerei'},
+   {n:'Schaufenster',r:[34,206,122,82],act:()=>F('Lauter Deko-Brezeln aus Holz. Frau Mehlig hat sie liebevoll angemalt – jetzt sind auch die grau.')},
+   {n:'Taube',c:[200,100,20],act:()=>F('Eine Taube oben auf dem Dach. Sie guckt, als wüsste sie mehr als wir.')},
+   {n:'Taube',c:[300,400,22],act:()=>F('Gurr. Die Taube pickt nach grauen Krümeln.')},
+   {n:'Taube',c:[522,416,22],act:()=>F('Noch eine Taube. Sie hat sich gemütlich vor der Werkstatt niedergelassen.')},
+   {n:'Brunnen',r:[312,230,176,162],act:()=>F(f.brilleGefischt?'Nur noch graues Wasser. Grau, aber immerhin nass.':'Da unten am Grund glitzert etwas! Viel zu tief zum Greifen – und das Wasser ist eiskalt.'),
+    use:{angel:()=>{if(f.brilleGefischt)return F('Da unten ist nichts mehr.');f.brilleGefischt=1;drop('angel');give('brille');render();talk([['','Du lässt die Magnetangel langsam ins Wasser … Klonk! Da hängt etwas dran.'],['funzel','Eine Brille! Mit ganz dicken Gläsern. Ich wette, die gehört Herrn Linsner.']])},
+     magnet:()=>F('Mit dem Magnet allein kommen wir nicht bis zum Grund. Wir bräuchten etwas, um ihn hinunterzulassen.'),
+     schnur:()=>F('Eine Schnur ohne etwas dran fängt nur Wasser.')}},
+   {n:'Werkstatt Linsner',r:[608,226,58,99],go:'werkstatt'},
+   {n:'Werkstatt-Schild',r:[542,160,126,46],act:()=>F('„Linsner – Brillen & Tüftelei“. Mit Zahnrädern verziert, wie sich das für einen Tüftler gehört.')},
+   {n:'Zeitung',r:[64,350,70,28],act:()=>talk([['','„Kleinbrunner Bote“: GRAF GRAUSCHLEIER KAUFT ALTEN UHRTURM. Der Graf: „Farbe ist Lärm für die Augen!“'],['funzel','Hm. Und seit heute Nacht ist alles grau. Zufall? Glaub ich nicht.']])},
+   {n:'Zum Turm',r:[694,90,106,214],go:'turmtor',arrow:[760,276,'r']}];
+   if(!f.holz)a.push({n:'Holzstapel',r:[696,348,80,68],act:()=>{f.holz=1;give('holz');render();F('Ein paar trockene Holzscheite. Die nehmen wir mit – Herr Linsner hat sicher nichts dagegen.')}});
+   return a}
+ },
+ baeckerei:{
+  enter:()=>{if(!S.f.v_b){S.f.v_b=1;F('Hmm, sonst duftet es hier immer nach frischen Brezeln. Heute riecht es nach … nichts.')}},
+  draw:()=>{const f=S.f;let s=`<rect width="800" height="310" ${kn('wallCream')}/><rect width="800" height="22" ${k('wood2')}/>`;
+   for(let y=310,r=0;y<450;y+=35,r++)for(let x=0;x<800;x+=50)s+=`<rect x="${x}" y="${y}" width="50" height="35" ${kn((x/50+r)%2?'tile':'tile2')}/>`;
+   s+=`<rect x="300" y="44" width="124" height="92" ${k('sky')}/>`+cloud(345,90,.5)+`${ln('M362 44 V136 M300 90 H424',4)}<rect x="300" y="44" width="124" height="92" fill="none" ${OL} stroke-width="5"/>`;
+   s+=`<rect x="130" y="0" width="40" height="70" ${k('brick2')}/><path d="M30 330 V122 Q150 38 270 122 V330Z" ${k('brick')}/>`;
+   let bl='';for(let y=142;y<330;y+=24)bl+=`M${y<150?70:34} ${y} H${y<150?230:266} `;s+=`<path d="${bl}" class="t-brick2" stroke-width="2.5"/>`;
+   s+=`<path d="M88 330 V252 Q150 190 212 252 V330Z" ${k('dark')}/>`;
+   if(f.ofenAn)s+=`<rect x="104" y="312" width="92" height="12" rx="6" ${k('wood2')}/><path class="flick k-fireOr" d="M110 316 Q118 270 132 292 Q140 240 152 284 Q164 250 172 292 Q182 268 190 316Z"/><path class="flick k-fireYe" d="M126 316 Q134 286 144 300 Q152 274 160 300 Q168 288 174 316Z"/>`;
+   s+=`<rect x="470" y="78" width="150" height="10" ${k('wood2')}/><rect x="470" y="148" width="150" height="10" ${k('wood2')}/>`+[[498,66],[545,66],[592,66],[505,136],[560,136]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="12" ${k('brezel')}/>${ln(`M${x-8} ${y-5} l5 7 M${x} ${y-6} l5 7 M${x+8} ${y-5} l4 6`,1.8)}`).join('');
+   s+=`<path d="M402 290 Q380 250 386 214 L484 214 Q492 250 470 290Z" ${k('dress')}/><path d="M406 214 Q435 206 464 214 L472 280 L398 280Z" ${k('apron')}/>`;
+   s+=`<g transform="translate(435 165)">${mehHead(f.ofenAn)}</g>`;
+   s+=`<rect x="290" y="280" width="290" height="112" ${k('wood')}/><rect x="280" y="266" width="310" height="18" rx="4" ${k('wood3')}/><rect x="310" y="300" width="70" height="72" rx="6" ${k('wood2')}/><rect x="400" y="300" width="70" height="72" rx="6" ${k('wood2')}/><rect x="490" y="300" width="70" height="72" rx="6" ${k('wood2')}/>`;
+   s+=`<circle cx="392" cy="262" r="10" ${k('skin')}/><circle cx="478" cy="262" r="10" ${k('skin')}/>`;
+   if(f.ofenAn)s+=`<rect x="320" y="256" width="68" height="9" rx="3" ${k('metal')}/>`+brezel(338,247,.75)+brezel(370,247,.75);else s+=`<ellipse cx="350" cy="258" rx="26" ry="11" ${k('brezel')}/>`;
+   s+=`<rect x="640" y="250" width="100" height="140" rx="8" ${k('metal')}/><path d="M632 250 Q636 200 690 196 Q744 200 748 250Z" ${k('metal2')}/><rect x="676" y="150" width="28" height="50" ${k('metal')}/><rect x="660" y="140" width="70" height="20" rx="8" ${k('metal')}/>`;
+   s+=f.kurbel?`<rect x="740" y="296" width="14" height="14" ${k('metal2')}/>`:`<rect x="740" y="296" width="14" height="14" ${k('metal2')}/><rect x="750" y="299" width="30" height="8" ${k('metal')}/><rect x="772" y="276" width="11" height="30" rx="5" ${k('red')}/>`;
+   s+=`<path d="M196 430 Q190 372 214 360 Q236 350 258 360 Q282 372 276 430Z" ${k('paper')}/><text x="236" y="405" text-anchor="middle" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" ${kn('ink')}>MEHL</text>`;
+   return s+fog(0)},
+  hs:()=>{const f=S.f;return [
+   {n:'Ofen',r:[30,80,240,250],act:()=>F(f.ofenAn?'Wohlig warm. Ich fühl mich gleich ein bisschen heller.':'Ein großer Steinofen. Kalt wie ein Kühlschrank.'),use:{holz:ofenAn}},
+   {n:'Frau Mehlig',r:[372,100,128,168],act:mehligTalk,use:{holz:ofenAn,
+     brille:()=>talk([['mehlig','Das ist nicht meine Brille, Kind. Ich hab Augen wie ein Adler!']]),
+     brezel:()=>talk([['mehlig','Die ist für dich, Schätzchen! Iss sie – oder mach jemandem eine Freude damit.']])},
+     no:()=>talk([['mehlig','Was soll ich denn damit, Kind?']])},
+   {n:'Teigmaschine',r:[628,136,160,256],act:()=>{if(!f.ofenAn)return talk([['mehlig','Finger weg von meiner Teigmaschine! Die brauch ich, sobald mein Ofen wieder brennt.']]);if(!f.kurbel){f.kurbel=1;give('kurbel');render();return F('Frau Mehlig hat es erlaubt: Die Kurbel kommt mit!')}F('Eine Teigmaschine ohne Kurbel. Sieht ein bisschen traurig aus.')}},
+   {n:'Mehlsack',r:[192,356,90,76],act:()=>F('Ein Sack Mehl. Das Einzige hier, das schon immer grau-weiß war.')},
+   {n:'Fenster',r:[300,44,124,92],act:()=>F(S.col.b?'Draußen ist der Himmel wieder blau. Herrlich!':'Draußen ist der Himmel so grau wie ein alter Kochtopf.')},
+   {n:'Zum Marktplatz',r:[0,392,190,58],go:'markt',arrow:[40,420,'d']}]}
+ },
+ werkstatt:{
+  enter:()=>{if(!S.f.v_w){S.f.v_w=1;F('Die Werkstatt von Herrn Linsner. Hier riecht es nach Öl und Holzspänen.')}},
+  draw:()=>{const f=S.f;let s=`<rect width="800" height="320" ${kn('wood3')}/>`;let p='';for(let x=50;x<800;x+=50)p+=`M${x} 0 V320 `;s+=`<path d="${p}" class="t-wood2" stroke-width="2"/><rect y="320" width="800" height="130" ${kn('floor')}/>`;
+   let fl='';for(let y=345;y<450;y+=28)fl+=`M0 ${y} H800 `;s+=`<path d="${fl}" class="t-wood2" stroke-width="2"/>`;
+   s+=`<rect x="30" y="120" width="250" height="12" ${k('wood2')}/>${ln('M50 132 L60 150 M260 132 L250 150',4)}<rect x="44" y="84" width="34" height="36" rx="4" ${k('glass')}/><rect x="86" y="96" width="26" height="24" rx="4" ${k('glass')}/><rect x="210" y="92" width="52" height="28" ${k('wood')}/>`;
+   if(!f.magnet)s+=`<path d="M137 78 v22 a15 15 0 0 0 30 0 v-22 h-9 v22 a6 6 0 0 1 -12 0 v-22 z" ${k('red')}/><rect x="137" y="76" width="9" height="8" ${k('metal')}/><rect x="158" y="76" width="9" height="8" ${k('metal')}/>`;
+   s+=`<circle cx="380" cy="92" r="36" ${k('white')}/><circle cx="380" cy="92" r="3" fill="#2a2630"/>${ln('M380 92 V68 M380 92 L396 100',3)}`;
+   s+=`<rect x="456" y="40" width="44" height="160" rx="8" ${k('wood2')}/><circle cx="478" cy="74" r="16" ${k('paper')}/>${ln('M478 74 V64 M478 74 L486 78',2)}${ln('M478 100 V170',2)}<circle cx="478" cy="172" r="9" ${k('brass')}/>`;
+   s+=`<rect x="290" y="232" width="8" height="34" ${k('metal2')}/><circle cx="294" cy="214" r="24" class="k-glass" fill-opacity=".7" stroke="#4b4f58" stroke-width="5"/><rect x="200" y="252" width="44" height="10" rx="3" ${k('metal')}/><rect x="236" y="246" width="16" height="20" rx="3" ${k('wood2')}/>`;
+   s+=`<rect x="170" y="262" width="330" height="22" rx="3" ${k('wood2')}/><rect x="186" y="284" width="298" height="62" ${k('wood')}/><rect x="190" y="346" width="16" height="70" ${k('wood2')}/><rect x="464" y="346" width="16" height="70" ${k('wood2')}/>`;
+   if(f.schubOffen){s+=`<rect x="212" y="300" width="118" height="46" ${k('wood3')}/><rect x="218" y="306" width="106" height="20" ${k('dark')}/>`;if(!f.schnur)s+=`<ellipse cx="270" cy="314" rx="22" ry="7" fill="none" stroke="#2a2630" stroke-width="6"/><ellipse cx="270" cy="314" rx="22" ry="7" fill="none" class="t-wood3" stroke-width="3.5"/>`}
+   else s+=`<rect x="222" y="296" width="100" height="38" rx="3" ${k('wood3')}/><rect x="262" y="310" width="20" height="8" rx="3" ${k('brass')}/>`;
+   s+=`<path d="M566 240 Q610 222 654 240 L672 418 L548 418Z" ${k('linsCoat')}/>${ln('M610 238 V418',2)}${[270,302,334].map(y=>`<circle cx="619" cy="${y}" r="4" ${k('brass')}/>`).join('')}`;
+   s+=`${ln('M570 252 Q546 300 560 342',21)}${tl('M570 252 Q546 300 560 342','linsCoat',15)}${ln('M650 252 Q674 300 660 342',21)}${tl('M650 252 Q674 300 660 342','linsCoat',15)}<circle cx="560" cy="346" r="10" ${k('skin')}/><circle cx="660" cy="346" r="10" ${k('skin')}/><ellipse cx="584" cy="422" rx="20" ry="8" ${k('dark')}/><ellipse cx="636" cy="422" rx="20" ry="8" ${k('dark')}/>`;
+   s+=`<g transform="translate(610 190)">${linsHead(f.linsnerSieht)}</g>`;
+   return s+fog(0)},
+  hs:()=>{const f=S.f;const a=[
+   {n:'Herr Linsner',r:[548,140,132,290],act:linsnerTalk,use:{brille:brilleZurueck,scherbe:scherbeZuLinsner,
+     magnet:()=>talk([['linsner','Behalt den Magnet ruhig, ich brauch ihn gerade nicht.']]),schnur:()=>talk([['linsner','Behalt die Schnur ruhig.']]),angel:()=>talk([['linsner','Eine Magnetangel? Pfiffig! Damit holt man allerlei aus dem Wasser.']]),
+     rosa:()=>talk([['linsner','Die ist nicht für mich, die ist für den Grafen! Ab mit dir.']])},
+     no:()=>talk([['linsner','Ehrlich gesagt weiß ich nicht, was ich damit soll.']])},
+   {n:'Schublade',r:[208,290,128,60],act:()=>{if(!f.schubOffen){f.schubOffen=1;render();sfx('step');return F('Quietsch! In der Schublade liegt eine lange Schnur.')}if(!f.schnur){f.schnur=1;give('schnur');render();return F('Die Schnur kommt mit.')}F('Leer – bis auf drei Schrauben und einen Keks-Krümel.')}},
+   {n:'Wanduhr',r:[340,52,80,80],act:()=>F('Tick, tack. Selbst das Ticken klingt heute irgendwie grau.')},
+   {n:'Standuhr',r:[452,36,52,170],act:()=>F('Eine alte Standuhr. Das Pendel schwingt brav hin und her.')},
+   {n:'Lupe',r:[266,186,58,82],act:()=>F('Eine riesige Lupe. Damit sieht Herr Linsner sogar die Sommersprossen einer Ameise.')},
+   {n:'Regal',r:[30,80,250,56],act:()=>F('Gläser voller Schrauben, Federn und Knöpfe.')},
+   {n:'Zum Marktplatz',r:[0,380,160,70],go:'markt',arrow:[40,420,'l']}];
+   if(!f.magnet)a.push({n:'Magnet',r:[128,68,48,58],act:()=>{f.magnet=1;give('magnet');render();F('Ein Hufeisenmagnet! Der zieht alles an, was aus Eisen ist.')}});
+   return a}
+ },
+ turmtor:{
+  enter:()=>{if(!S.f.v_t){S.f.v_t=1;talk([['funzel','Das ist der Turm von Graf Grauschleier. Aus den Rohren da oben quillt der graue Nebel!'],['funzel','Und davor … eine Wachgans. Na toll.']])}},
+  draw:()=>{const f=S.f;let s=`<rect width="800" height="450" ${kn('sky')}/>`+cloud(140,70,.9)+`<path d="M0 300 Q200 260 400 290 T800 280 V450 H0Z" ${kn('hill2')}/><rect y="370" width="800" height="80" ${kn('hill')}/>`;
+   s+=`<rect x="280" y="-10" width="340" height="392" ${k('stone')}/>`;let b='';for(let y=20,r=0;y<380;y+=34,r++){b+=`M280 ${y} H620 `;for(let x=280+(r%2)*35;x<620;x+=70)b+=`M${x} ${y} V${y+34} `}s+=`<path d="${b}" class="t-stone2" stroke-width="2"/>`;
+   s+=`<rect x="610" y="36" width="80" height="22" ${k('metal2')}/><rect x="686" y="26" width="22" height="42" rx="4" ${k('metal')}/>`;
+   if(!allCol())s+=`<g opacity=".85">${[[722,40,16],[748,26,22],[784,12,28]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#a3a2ab"/>`).join('')}</g>`;
+   s+=f.torOffen?`<path d="M385 382 V232 Q460 160 535 232 V382Z" ${k('dark')}/><path d="M385 382 V232 Q400 214 418 202 V382Z" ${k('wood2')}/>`:`<path d="M385 382 V232 Q460 160 535 232 V382Z" ${k('wood2')}/>${ln('M422 196 V382 M460 186 V382 M498 196 V382',2)}<rect x="385" y="250" width="150" height="10" ${k('metal2')}/><rect x="385" y="336" width="150" height="10" ${k('metal2')}/><path d="M450 294 a10 10 0 0 1 20 0 v8" fill="none" stroke="#2a2630" stroke-width="7"/><path d="M450 294 a10 10 0 0 1 20 0 v8" fill="none" class="t-metal" stroke-width="4"/><rect x="444" y="300" width="32" height="28" rx="5" ${k('metal')}/><circle cx="460" cy="312" r="3" fill="#2a2630"/>${ln('M460 312 V320',2.5)}`;
+   s+=`<rect x="124" y="262" width="10" height="120" ${k('wood2')}/><rect x="66" y="246" width="128" height="64" rx="4" ${k('paper')}/><text x="130" y="270" text-anchor="middle" font-size="14" font-weight="700" font-family="Fredoka,sans-serif" ${kn('red')}>BETRETEN</text><text x="130" y="286" text-anchor="middle" font-size="14" font-weight="700" font-family="Fredoka,sans-serif" ${kn('red')}>VERBOTEN!</text><text x="130" y="302" text-anchor="middle" font-size="11" font-family="Fredoka,sans-serif" ${kn('ink')}>– Graf G.</text>`;
+   s+=bush(240,380,1)+bush(760,392,.9);
+   s+=gans(672,400,f.gansSchlaeft,!f.schluessel);
+   return s+fog(1)},
+  hs:()=>{const f=S.f;return [
+   {n:'Wachgans Gertrud',r:[612,262,142,146],act:gansTalk,use:{brezel:gansFuettern},no:()=>talk([['gans','SCHNATT!'],['funzel','Sie sagt: „Das kann man nicht essen. Was soll der Quatsch?“']])},
+   f.torOffen?{n:'In den Turm',r:[382,170,156,214],go:'maschinenraum'}:{n:'Turmtür',r:[382,170,156,214],act:()=>F('Abgeschlossen. Mit einem richtig dicken Vorhängeschloss.'),use:{schluessel:()=>{f.torOffen=1;drop('schluessel');render();sfx('color');N('Klick! Das Schloss springt auf, und die schwere Tür knarrt nach innen.')}}},
+   {n:'Schild',r:[62,240,136,74],act:()=>F('„BETRETEN VERBOTEN! – Graf G.“ Klingt nicht gerade einladend.')},
+   {n:'Zum Marktplatz',r:[0,320,90,130],go:'markt',arrow:[40,410,'l']}]}
+ },
+ maschinenraum:{
+  enter:()=>{if(!S.f.v_m){S.f.v_m=1;talk([['funzel','Wow … das muss der Grauomat sein!'],['funzel','Sieh doch, in den drei Glaskolben: Rot, Gelb und Blau! Er hat alle Farben von Kleinbrunn eingesaugt!'],['funzel','Wenn wir die Hähne darunter aufdrehen, kommen die Farben vielleicht zurück.']])}},
+  draw:()=>{const f=S.f,c=S.col;let s=`<rect width="800" height="450" ${kn('stone2')}/>`;let b='';for(let y=30,r=0;y<380;y+=40,r++){b+=`M0 ${y} H800 `;for(let x=(r%2)*40;x<800;x+=80)b+=`M${x} ${y} V${y+40} `}s+=`<path d="${b}" class="t-stone3" stroke-width="2"/><rect y="380" width="800" height="70" ${kn('stone')}/>`;
+   s+=`<rect x="380" y="-10" width="40" height="50" ${k('metal2')}/><path d="M360 40 L440 40 L420 70 L380 70Z" ${k('metal2')}/>`;
+   s+=`<rect x="86" y="${f.zettel?150:146}" width="86" height="104" transform="rotate(-4 129 200)" ${k('paper')}/>${ln('M100 172 H156 M100 186 H150 M100 200 H158 M100 214 H140',2)}<circle cx="129" cy="152" r="5" ${k('red')}/>`;
+   s+=`<rect x="210" y="150" width="380" height="220" rx="16" ${k('metal')}/>`+[230,570].map(x=>[170,350].map(y=>`<circle cx="${x}" cy="${y}" r="5" ${k('metal2')}/>`).join('')).join('');
+   s+=`<rect x="330" y="316" width="140" height="34" rx="6" ${k('brass')}/><text x="400" y="339" text-anchor="middle" font-size="16" font-weight="700" font-family="Fredoka,sans-serif" ${kn('ink')}>${allCol()?'AUSSER BETRIEB':'GRAUOMAT'}</text>`;
+   [['r',290,'#e23b3f'],['y',400,'#ffd23f'],['b',510,'#3a7bd5']].forEach(([ch,x,col])=>{
+    s+=`<rect x="${x-10}" y="130" width="20" height="26" ${k('metal2')}/><circle cx="${x}" cy="96" r="44" class="k-glass" fill-opacity=".45" ${OL} stroke-width="3"/>`;
+    if(!c[ch])s+=`<circle cx="${x}" cy="96" r="37" fill="${col}"/><g><animateTransform attributeName="transform" type="rotate" from="0 ${x} 96" to="360 ${x} 96" dur="${4+(x%7)}s" repeatCount="indefinite"/><path d="M${x-20} 90 q20 -24 40 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>`;
+    else if(ch==='r')s+=ln(`M${x-14} 70 l10 16 l-8 10 l14 18`,2.5);
+    s+=`<path d="M${x-22} 76 q6 -14 18 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="${x}" cy="226" r="7" fill="${c[ch]?'#5fd16a':'#6a6670'}" ${OL} stroke-width="2"/>`});
+   s+=`<g transform="translate(290 280) rotate(${S.col.r?45:0})"><circle r="26" fill="none" stroke="#2a2630" stroke-width="10"/><circle r="26" fill="none" class="t-rust" stroke-width="7"/>${ln('M-26 0 H26 M0 -26 V26',6)}${tl('M-26 0 H26 M0 -26 V26','rust',3.5)}<circle r="6" ${k('rust')}/></g>`;
+   s+=`<rect x="392" y="272" width="16" height="16" ${k('metal2')}/>`;if(c.y)s+=`<rect x="400" y="276" width="34" height="8" ${k('metal')}/><rect x="428" y="252" width="11" height="30" rx="5" ${k('red')}/>`;
+   const d=f.code||[0,0,0];s+=`<rect x="468" y="258" width="84" height="44" rx="8" ${k('dark')}/>`+d.map((v,i)=>`<rect x="${475+i*25}" y="265" width="20" height="30" rx="3" fill="#15131a"/><text x="${485+i*25}" y="288" text-anchor="middle" font-size="20" font-weight="600" font-family="Fredoka,sans-serif" fill="#cfe3ff">${v}</text>`).join('');
+   for(let i=0;i<7;i++){const y=370-i*48,x=640+(i%2)*40;s+=`<path d="M${x} ${y} h120 v14 h-120z" ${k('stone')}/>`}
+   s+=`<path d="M620 0 V380" stroke="#2a2630" stroke-width="3"/>`;
+   if(!allCol())s+=`<g opacity=".9">${[[700,120,70],[730,230,80],[690,320,60]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#cfcfd8" opacity=".75"><animate attributeName="r" values="${r};${r+8};${r}" dur="${3+i}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
+   if(c.r&&!f.scherbe)s+=`<path d="M286 426 L298 400 L314 422Z" ${k('red')}/><path d="M296 408 L292 418" stroke="#fff" stroke-width="2"/>`;
+   return s},
+  hs:()=>{const f=S.f,c=S.col;const a=[
+   {n:'Glaskolben',r:[240,48,320,100],act:()=>F(allCol()?'Leer. Die Farben sind dahin zurück, wo sie hingehören.':'Wie die Farben da drin herumwirbeln … als wollten sie raus!')},
+   {n:'Roter Hahn',r:[254,244,72,74],act:()=>F(c.r?'Der rote Hahn steht weit offen.':'Der rote Hahn ist total festgerostet. Der bewegt sich keinen Millimeter.'),use:{oel:()=>{if(c.r)return F('Der ist doch schon offen.');drop('oel');release('r','Ein Tropfen Öl hier, ein Tropfen da … Quiiietsch – der Hahn dreht sich! Rotes Licht schießt durch die Rohre nach draußen.')}}},
+   {n:'Gelber Hahn',r:[372,244,74,58],act:()=>F(c.y?'Die Kurbel sitzt bombenfest. Der gelbe Hahn ist offen.':'Am gelben Hahn fehlt der Griff. Da ist nur ein viereckiger Stummel.'),use:{kurbel:()=>{drop('kurbel');release('y','Die Kurbel passt genau auf den Stummel! Kurbel, kurbel, kurbel … Gelbes Licht flutet hinaus.')}}},
+   {n:'Blauer Hahn',r:[460,250,100,58],act:()=>{if(c.b)return F('Das Zahlenschloss ist offen, der blaue Hahn auch.');openLock()}},
+   {n:'Zettel',r:[80,138,100,126],act:()=>{S.f.zettel=1;render();talk([['','Ein Zettel in krakeliger Schrift:'],['','„Notiz an mich (weil ich ihn IMMER vergesse): Code für den blauen Hahn = Tauben auf dem Marktplatz · Brezeln im Bäckerfenster · Zahnräder am Linsner-Schild. – G.G.“'],['funzel','Der Graf ist ziemlich vergesslich. Zum Glück für uns!']])}},
+   {n:'Treppe',r:[630,40,170,340],arrow:[720,60,'u'],act:()=>{if(allCol())return go('turmspitze');F('Auf der Treppe wabert eine dicke Nebelwand. Solange der Grauomat läuft, kommen wir da nicht durch.')}},
+   {n:'Nach draußen',r:[0,384,150,66],go:'turmtor',arrow:[40,420,'l']}];
+   if(c.r&&!f.scherbe)a.push({n:'Glasscherbe',r:[276,392,50,42],act:()=>{f.scherbe=1;give('scherbe');render();F('Ein Stück vom roten Glaskolben. Es funkelt wie ein Himbeerbonbon.')}});
+   return a}
+ },
+ turmspitze:{
+  enter:()=>{if(!S.f.grafGesehen){S.f.grafGesehen=1;save();sfx('bad');talk([['graf','HAAA … HAAAAA … HATSCHI!!!'],['graf','WER hat meinen Grauomat abgestellt?! Überall FARBEN! Das kitzelt so furchtbar in der Nase … HATSCHI!'],['funzel','Moment mal … Sie sind allergisch gegen Farben?'],['graf','Seit ich ein kleiner Junge bin! Ein Blick auf eine Tulpe, und ich niese drei Tage lang! HATSCHI!'],['graf','Sobald ich aufhöre zu niesen, schalte ich ihn wieder ein. Dann bleibt Kleinbrunn grau – FÜR IMMER! Hatschi!'],['funzel','Oje. Der Arme tut mir fast ein bisschen leid. Ob ihm jemand helfen kann, der sich mit Augen auskennt …?']])}},
+  draw:()=>{const f=S.f;let s=`<rect width="800" height="450" ${kn('stone')}/>`;let b='';for(let y=30,r=0;y<370;y+=40,r++){b+=`M0 ${y} H800 `;for(let x=(r%2)*45;x<800;x+=90)b+=`M${x} ${y} V${y+40} `}s+=`<path d="${b}" class="t-stone2" stroke-width="2"/><rect y="370" width="800" height="80" ${k('wood2')}/>`;
+   s+=`<clipPath id="win"><circle cx="250" cy="190" r="112"/></clipPath><g clip-path="url(#win)"><rect x="130" y="70" width="240" height="240" ${kn('sky')}/><circle cx="310" cy="120" r="18" ${kn('sun')}/><path d="M130 230 Q200 200 260 222 T370 215 V320 H130Z" ${kn('hill2')}/>`;
+   [[160,236,'roofRed','wallPink'],[205,244,'roofBlue','wallBlue'],[255,232,'roofPurple','wallCream'],[300,246,'roofRed','wallCream'],[340,238,'roofBlue','wallPink']].forEach(([x,y,r,w])=>{s+=`<rect x="${x-14}" y="${y}" width="28" height="30" ${k(w)}/><path d="M${x-19} ${y+2} L${x} ${y-18} L${x+19} ${y+2}Z" ${k(r)}/>`});
+   s+=`<rect x="130" y="276" width="240" height="40" ${kn('hill')}/></g><circle cx="250" cy="190" r="112" fill="none" stroke="#2a2630" stroke-width="16"/><circle cx="250" cy="190" r="112" fill="none" class="t-stone2" stroke-width="11"/>${ln('M250 78 V302 M138 190 H362',8)}${tl('M250 78 V302 M138 190 H362','stone2',5)}`;
+   s+=`<g transform="translate(110 330)">${ln('M0 0 L-30 50 M0 0 L30 50 M0 0 V52',4)}<rect x="-46" y="-26" width="90" height="20" rx="8" transform="rotate(-20)" ${k('brass')}/></g>`;
+   s+=`<rect x="664" y="270" width="96" height="104" rx="8" ${k('metal')}/><ellipse cx="712" cy="268" rx="28" ry="12" ${k('red')}/><text x="712" y="320" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,sans-serif" ${kn('ink')}>NEUSTART</text>`;
+   s+=`<path d="M522 210 Q560 194 598 210 L640 428 L480 428Z" ${k('grafCoat')}/><path d="M522 212 L560 248 L598 212 L604 186 L560 206 L516 186Z" ${k('grafCoat')}/>`;
+   s+=f.ende?`${ln('M528 228 Q500 290 520 330',20)}${tl('M528 228 Q500 290 520 330','grafCoat',14)}${ln('M592 228 Q630 260 640 210',20)}${tl('M592 228 Q630 260 640 210','grafCoat',14)}<circle cx="520" cy="334" r="9" ${k('skin')}/><circle cx="642" cy="204" r="9" ${k('skin')}/>`:`${ln('M528 228 Q506 260 540 196',20)}${tl('M528 228 Q506 260 540 196','grafCoat',14)}<path d="M538 184 l26 -6 l4 22 l-26 6z" ${k('white')}/>${ln('M592 228 Q614 290 600 330',20)}${tl('M592 228 Q614 290 600 330','grafCoat',14)}<circle cx="600" cy="334" r="9" ${k('skin')}/>`;
+   s+=`<g transform="translate(560 150)">${grafHead(f.ende)}</g>`;
+   if(!f.ende)s+=`<text class="atch k-red" x="612" y="108">HATSCHI!</text>`;
+   else s+=[[470,90,'red'],[650,80,'yellow'],[690,150,'blue'],[440,160,'purple'],[620,40,'green']].map(([x,y,c])=>`<path d="M${x} ${y-9} L${x+3} ${y-3} L${x+9} ${y} L${x+3} ${y+3} L${x} ${y+9} L${x-3} ${y+3} L${x-9} ${y} L${x-3} ${y-3}Z" class="k-${c} glit"/>`).join('');
+   return s},
+  hs:()=>{const f=S.f;return [
+   {n:'Graf Grauschleier',r:[478,52,170,376],act:()=>talk(f.ende?[['graf','Ich muss sofort eine Liste machen: Lieblingsfarbe, zweitliebste Lieblingsfarbe …']]:[['graf','HATSCHI! Geh mir aus den Augen – du bist viel zu BUNT!']]),use:{rosa:ende,scherbe:()=>talk([['graf','Rotes Glas?! HA… HAAATSCHI! Weg damit!']])},no:()=>talk([['graf','Hatschi! Was soll ich denn damit? HATSCHI!']])},
+   {n:'Großer roter Knopf',r:[660,248,104,128],act:()=>F(f.ende?'Den drückt jetzt hoffentlich nie wieder jemand.':'NEUSTART. Den fassen wir besser nicht an!')},
+   {n:'Fernrohr',r:[56,290,110,110],act:()=>F('Durchs Fernrohr sieht man Frau Mehligs Bäckerei. Sie winkt! Glaub ich.')},
+   {n:'Fenster',c:[250,190,112],act:()=>F('Von hier oben sieht man ganz Kleinbrunn – kunterbunt!')},
+   {n:'Treppe runter',r:[0,384,150,66],go:'maschinenraum',arrow:[40,420,'d']}]}
+ }
+};
+
+/* ---------- Gespräche & Rätsel ---------- */
+function mehligTalk(){const f=S.f;
+ if(!f.ofenAn){if(!f.mehligKennt){f.mehligKennt=1;return talk([['mehlig','Ach, Kindchen! Und eine kleine Laterne! Habt ihr das gesehen? Alles grau! Sogar mein Teig!'],['mehlig','Und als wär das nicht genug, ist mir heute Nacht das Feuer ausgegangen. Das Holz ist alle. Ohne Feuer keine Brezeln!'],['funzel','Hm … neben Herrn Linsners Werkstatt liegt doch ein Holzstapel.']])}
+  return talk([['mehlig','Ohne Holz bleibt mein Ofen kalt, Schätzchen.']])}
+ if(allCol())return talk([['mehlig','Schau dir meine Brezeln an – goldbraun, wie früher! Du bist ein Schatz!']]);
+ if(!f.kurbel)return talk([['mehlig','Mein Ofen glüht wieder! Und nimm ruhig die alte Kurbel von meiner Teigmaschine mit, wenn du sie brauchst.']]);
+ talk([['mehlig','Wenn jetzt nur noch die Farben zurückkämen … Eine graue Brezel ist einfach traurig.']])}
+function ofenAn(){const f=S.f;if(f.ofenAn)return F('Der Ofen brennt doch schon.');
+ f.ofenAn=1;f.mehligKennt=1;drop('holz');render();
+ talk([['mehlig','Holz! Du bist ein Schatz! Aber … womit zünde ich es an? Meine Streichhölzer sind ganz feucht vom Nebel.'],['funzel','Lass mich mal! Ich bin zwar eine kleine Laterne, aber ein Fünkchen hab ich immer übrig. Pffffff!'],['','Das Holz knistert, und im Ofen lodert ein Feuer – grau, aber herrlich warm.'],['','Frau Mehlig schiebt ein Blech in den Ofen. Kurz darauf duftet die ganze Bäckerei.'],['mehlig','Hier, die erste Brezel ist für dich! Und wenn du was brauchst: Die Kurbel von meiner Teigmaschine kannst du gern mitnehmen.'],()=>give('brezel')])}
+function linsnerTalk(){const f=S.f;
+ if(!f.linsnerSieht)return talk([['linsner','Hallo? Wer ist da? Ich seh nur Nebel und Schatten …'],['linsner','Als heute Nacht der graue Wind durch die Gassen pfiff, hat er mir die Brille von der Nase geweht. Mitten in den Brunnen!'],['linsner','Ohne Brille bin ich blind wie ein Maulwurf im Keller. Nimm dir ruhig, was du an Werkzeug brauchst.']]);
+ if(f.rosa)return talk([['linsner','Viel Glück mit dem Grafen! Und grüß ihn schön vom alten Linsner.']]);
+ if(f.grafGesehen){if(has('scherbe'))return scherbeZuLinsner();return talk([['funzel','Herr Linsner, der Graf ist allergisch gegen Farben! Er niest und niest.'],['linsner','Allergisch gegen Farben? Hm, hm … Da hilft nur eins: eine rosarote Brille! Durch die sieht die Welt so sanft aus, da kitzelt nichts mehr.'],['linsner','Ein Gestell hab ich. Mir fehlt nur rotes Glas. Bring mir ein Stück, dann schleif ich dir eine.']])}
+ if(allCol())return talk([['linsner','Die Farben sind zurück! Ich seh es ganz genau – dank Brille. Du warst das, oder?']]);
+ talk([['linsner','Danke nochmal für die Brille! Jetzt seh ich alles wieder glasklar – leider glasklar grau.']])}
+function brilleZurueck(){const f=S.f;f.linsnerSieht=1;drop('brille');render();
+ talk([['linsner','Ist das …? Meine Brille! Ach, wie herrlich, ich kann wieder sehen!'],['linsner','Na, sieh mal einer an: eine kleine Laterne mit Gesicht. Und ein Kind mit Mut.'],['linsner','Zum Dank schenk ich dir mein Ölkännchen. Ein Tropfen davon, und jedes eingerostete Ding dreht sich wieder.'],()=>give('oel')])}
+function scherbeZuLinsner(){const f=S.f;
+ if(!f.grafGesehen)return talk([['linsner','Was für ein schönes rotes Glas! Behalt es gut – wer weiß, wofür man es noch braucht.']]);
+ drop('scherbe');f.rosa=1;
+ talk([['linsner','Rotes Glas! Genau das Richtige. Moment …'],['','Schleif, schleif – poliert, gedreht, eingesetzt – zack!'],['linsner','Bitte schön: eine rosarote Brille. Bring sie dem Grafen, mit besten Grüßen.'],()=>give('rosa')])}
+function gansTalk(){const f=S.f;
+ if(!f.gansSchlaeft)return talk([['gans','SCHNATTER! SCHNATTER-SCHNATT!'],['funzel','Ich spreche fließend Gans. Sie sagt: „Hier kommt keiner rein! Befehl vom Grafen!“'],['gans','Schnatter … schnatt …'],['funzel','Und: „Der Graf füttert mich seit Wochen nur mit grauem Haferschleim. Für was Leckeres würde ich ALLES tun.“']]);
+ if(!f.schluessel){f.schluessel=1;give('schluessel');render();return N('Ganz vorsichtig … geschafft! Der Schlüssel ist ab, und Gertrud schnarcht einfach weiter.')}
+ F('Gertrud träumt von Brezeln. Sie lächelt im Schlaf.')}
+function gansFuettern(){const f=S.f;if(f.gansSchlaeft)return F('Lass sie schlafen.');
+ drop('brezel');f.gansSchlaeft=1;render();
+ talk([['gans','SCHNATTER?!'],['','Gertrud schnappt sich die Brezel und mampft sie in drei Happen weg.'],['funzel','Sie sagt: „Das Beste, was ich je gegessen habe!“ … Und jetzt ist sie pappsatt.'],['','Gertrud kuschelt sich ins Gras und schläft ein. Der Schlüssel an ihrem Band baumelt frei.']])}
+function ende(){const f=S.f;drop('rosa');f.ende=1;render();save();sfx('end');
+ talk([['','Der Graf setzt sich die rosarote Brille auf die lange Nase.'],['graf','Was … was ist das? Alles ist so … sanft. Kein Kitzeln. Kein Niesen!'],['graf','Und die Farben … das Rot der Dächer, das Blau des Himmels … die sind ja WUNDERSCHÖN!'],['graf','All die Jahre hab ich mich vor der Farbe versteckt. Kleinbrunn, verzeih mir!'],['graf','Ich spendiere ein Fest! Mit Musik, Fahnen und bunten Brezeln für alle!'],['funzel','Manchmal braucht man eben nur den richtigen Blick auf die Dinge. Gut gemacht, Partner!'],showEnd])}
+function hint(){const f=S.f,c=S.col;
+ if(!f.linsnerSieht){
+  if(has('brille'))return 'Herr Linsner wartet sehnsüchtig auf seine Brille. Gib sie ihm!';
+  if(!f.brilleGefischt){
+   if(has('angel'))return 'Mit der Magnetangel kommst du an das Glitzern im Brunnen. Wähl sie unten aus und tipp dann auf den Brunnen.';
+   if(!f.v_w)return 'Im Brunnen auf dem Marktplatz glitzert etwas. Lass uns mal in der Werkstatt von Herrn Linsner vorbeischauen.';
+   if(has('magnet')&&has('schnur'))return 'Magnet und Schnur … die könnte man verbinden! Wähl eins davon aus und tipp dann aufs andere.';
+   if(!has('magnet'))return 'Im Regal von Herrn Linsner liegt etwas, das Metall anzieht.';
+   return f.schubOffen?'In der offenen Schublade liegt noch die Schnur.':'Schau mal in die Schublade der Werkbank.';}}
+ if(!f.ofenAn)return has('holz')?'Bring das Holz zu Frau Mehlig in die Bäckerei.':(f.mehligKennt?'Frau Mehligs Ofen braucht Holz. Neben der Werkstatt liegt ein Holzstapel.':'Schau doch mal in der Bäckerei vorbei. Frau Mehlig weiß immer, was los ist.');
+ if(!f.v_t)return 'Der Nebel kommt aus dem Turm. Rechts am Marktplatz geht ein Weg hinauf.';
+ if(!f.gansSchlaeft)return has('brezel')?'Die frische Brezel duftet herrlich. Gertrud würde sicher nicht Nein sagen.':'Gertrud lässt niemanden vorbei, aber sie hat Hunger auf was Leckeres. Frau Mehlig hat bestimmt was.';
+ if(!f.schluessel)return 'Gertrud schläft tief und fest. Jetzt kannst du ihr vorsichtig den Schlüssel abnehmen.';
+ if(!f.torOffen)return 'Probier den großen Schlüssel an der Turmtür.';
+ if(!c.r)return 'Der rote Hahn ist festgerostet. Herr Linsners Ölkännchen wirkt da Wunder.';
+ if(!c.y)return has('kurbel')?'Steck die Kurbel auf den Stummel am gelben Hahn.':'Am gelben Hahn fehlt der Griff. Frau Mehligs Teigmaschine hat eine Kurbel …';
+ if(!c.b)return f.zettel?'Zähl auf dem Marktplatz nach: die Tauben (auch oben auf den Dächern!), die Brezeln im Schaufenster und die Zahnräder am Linsner-Schild.':'Das Zahlenschloss am blauen Hahn braucht einen Code. Vielleicht hat der vergessliche Graf ihn irgendwo notiert?';
+ if(!f.grafGesehen)return 'Die Nebelwand ist weg. Ab die Treppe hoch zum Grafen!';
+ if(!f.rosa){if(!has('scherbe'))return 'Unten im Maschinenraum liegt eine rote Glasscherbe. Die könnte noch nützlich sein.';return 'Herr Linsner ist Brillenmacher. Erzähl ihm vom niesenden Grafen und bring ihm das rote Glas.'}
+ if(!f.ende)return 'Bring dem Grafen die rosarote Brille!';
+ return 'Wir haben es geschafft, Partner!'}
+
+/* ---------- Zahlenschloss ---------- */
+function openLock(){S.f.code=S.f.code||[0,0,0];drawDials();$('lock').classList.remove('hide')}
+function drawDials(){const d=S.f.code;$('dials').innerHTML=d.map((v,i)=>`<div class="dial"><button data-d="${i}" data-s="1" aria-label="Ziffer ${i+1} hoch">▲</button><div class="d">${v}</div><button data-d="${i}" data-s="-1" aria-label="Ziffer ${i+1} runter">▼</button></div>`).join('')}
+$('dials').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;S.f.code[i]=(S.f.code[i]+(+b.dataset.s)+10)%10;sfx('click');drawDials()});
+$('lockNo').onclick=()=>{$('lock').classList.add('hide');render();save()};
+$('lockOk').onclick=()=>{const d=S.f.code;$('lock').classList.add('hide');
+ if(d.join('')==='352'){release('b','Klick – klack – KLACK! Das Zahlenschloss springt auf. Der blaue Hahn dreht sich, und blaues Licht rauscht hinaus.')}
+ else{render();save();sfx('bad');F(S.f.zettel?'Klack. Nichts passiert. Lass uns lieber noch mal nachzählen.':'Klack. Nichts passiert. Ohne den richtigen Code geht da nichts. Ob der Graf ihn irgendwo aufgeschrieben hat?')}};
+
+/* ---------- Dialog ---------- */
+const PEOPLE={funzel:['Funzel','#ffd46b','0 0 60 60',()=>funzelSVG()],mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(S.f.ofenAn)],linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(S.f.linsnerSieht)],gans:['Gertrud','#f7c48a','4 -150 68 68',()=>gans(0,0,false,!S.f.schluessel)],graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(S.f.ende)]};
+let Q=[],dlgOn=false;
+function talk(lines){Q.push(...lines);if(!dlgOn)next()}
+function next(){
+ while(Q.length&&typeof Q[0]==='function')Q.shift()();
+ if(!Q.length){if(dlgOn){dlgOn=false;$('dlgw').classList.add('hide');save()}return}
+ dlgOn=true;const [who,txt]=Q.shift();const p=PEOPLE[who];const d=$('dlg');
+ d.className=p?'':'nar';
+ d.innerHTML=(p?`<div class="pic"><svg viewBox="${p[2]}">${p[3]()}</svg></div>`:'')+`<div>${p?`<div class="who" style="color:${p[1]}">${p[0]}</div>`:''}<div class="txt"></div></div><div class="more">▼</div>`;
+ d.querySelector('.txt').textContent=txt;
+ d.style.animation='none';void d.offsetWidth;d.style.animation='';
+ $('dlgw').classList.remove('hide');hideLbl()}
+$('dlgw').addEventListener('click',()=>{sfx('click');next()});
+
+/* ---------- Darstellung & Eingabe ---------- */
+let curHS=[];
+function render(){const sc=SC[S.scene];curHS=sc.hs();let h='',ar='';
+ curHS.forEach((x,i)=>{h+=x.c?`<circle class="hs" data-i="${i}" cx="${x.c[0]}" cy="${x.c[1]}" r="${x.c[2]}"/>`:`<rect class="hs" data-i="${i}" x="${x.r[0]}" y="${x.r[1]}" width="${x.r[2]}" height="${x.r[3]}" rx="12"/>`;if(x.arrow)ar+=arrow(...x.arrow)});
+ svg.innerHTML=sc.draw()+ar+`<g>${h}</g>`;renderInv()}
+function renderInv(){const n=Math.max(6,S.inv.length);let h='';for(let i=0;i<n;i++){const id=S.inv[i];h+=id?`<button class="slot${S.sel===id?' sel':''}${fresh===id?' new':''}" data-it="${id}" aria-label="${ITEMS[id].n}" title="${ITEMS[id].n}"><svg viewBox="0 0 64 64">${ITEMS[id].ic()}</svg></button>`:'<div class="slot empty"></div>'}$('inv').innerHTML=h;fresh=null;showLbl()}
+let hov=null;
+function showLbl(){const l=$('lbl');if(S.sel){l.innerHTML=`Benutze <b>${ITEMS[S.sel].n}</b> mit ${hov?`<b>${hov}</b>`:'…'}`;l.classList.add('on')}else if(hov){l.textContent=hov;l.classList.add('on')}else l.classList.remove('on')}
+function hideLbl(){hov=null;showLbl()}
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest('[data-i]');const n=t?curHS[+t.dataset.i].n:null;if(n!==hov){hov=n;showLbl()}});
+svg.addEventListener('pointerleave',hideLbl);
+svg.addEventListener('click',e=>{if(dlgOn){sfx('click');return next()}const t=e.target.closest('[data-i]');if(!t){if(S.sel){S.sel=null;renderInv()}return}
+ const h=curHS[+t.dataset.i];sfx('click');
+ if(h.go){return go(h.go)}
+ if(S.sel){const it=S.sel;S.sel=null;renderInv();if(h.use&&h.use[it])return h.use[it]();if(h.no)return h.no();return F(NOPE[Math.floor(Math.random()*NOPE.length)])}
+ if(h.act)h.act();save()});
+$('inv').addEventListener('click',e=>{if(dlgOn)return;const b=e.target.closest('[data-it]');if(!b)return;const id=b.dataset.it;sfx('click');
+ if(!S.sel){S.sel=id;return renderInv()}
+ if(S.sel===id){S.sel=null;return renderInv()}
+ const pair=[S.sel,id].sort().join('+');S.sel=null;
+ if(pair==='magnet+schnur'){drop('magnet');drop('schnur');give('angel');return F('Schnur an den Magnet geknotet – fertig ist die Magnetangel!')}
+ renderInv();F('Das lässt sich nicht miteinander kombinieren.')});
+
+/* ---------- Ton ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem(KEY+'-mute')==='1'}catch(e){}
+function sndIcon(){$('sndw').style.opacity=muted?.15:1}
+function sfx(t){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const N={get:[660,990],color:[523,659,784,1047],bad:[260,196],click:[620],step:[392,494],end:[523,659,784,1047,1319,1568]}[t]||[440];N.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t==='bad'?'square':'triangle';o.frequency.value=f;const t0=AC.currentTime+i*.09,v=t==='click'?.035:.09;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+(t==='click'?.08:.3));o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.35)})}catch(e){}}
+$('bSnd').onclick=()=>{muted=!muted;try{localStorage.setItem(KEY+'-mute',muted?'1':'0')}catch(e){}sndIcon();sfx('click')};
+$('bHint').onclick=()=>{if(dlgOn)return;sfx('click');F(hint())};
+$('bShow').onclick=()=>{svg.classList.add('showhs');setTimeout(()=>svg.classList.remove('showhs'),1600)};
+$('bMenu').onclick=()=>{if(dlgOn)return;save();showTitle()};
+
+/* ---------- Speichern, Titel, Ende ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify({scene:S.scene,inv:S.inv,f:S.f,col:S.col,t:S.t}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.scene&&SC[d.scene])return d}catch(e){}return null}
+let ticking=null;
+function startClock(){clearInterval(ticking);ticking=setInterval(()=>{if(document.visibilityState==='visible'&&!S.f.ende)S.t++},1000)}
+function showTitle(){const sv=load();$('bCont').classList.toggle('hide',!sv||!!(sv.f&&sv.f.ende));$('bNew').textContent='Neues Spiel';armed=false;$('tsvg').innerHTML=marktBg();$('tlamp').innerHTML=funzelSVG();
+ const c=S.col;$('tsub').querySelectorAll('span').forEach((s,i)=>s.style.color=[c.r?'#ff8a8d':'',c.y?'#ffd46b':'',c.b?'#8ab8ff':''][i]);$('title').classList.remove('hide');clearInterval(ticking)}
+let armed=false;
+$('bNew').onclick=()=>{const sv=load();if(sv&&!sv.f.ende&&!armed){armed=true;$('bNew').textContent='Wirklich neu anfangen?';return}newGame()};
+$('bCont').onclick=()=>{const sv=load();if(!sv)return newGame();Object.assign(S,sv,{sel:null});applyColors();$('title').classList.add('hide');render();startClock();sfx('step');F(hint())};
+$('bAgain').onclick=()=>{$('end').classList.add('hide');newGame()};
+function newGame(){Object.assign(S,{scene:'markt',inv:[],f:{},col:{r:false,y:false,b:false},sel:null,t:0});Q=[];dlgOn=false;applyColors();save();$('title').classList.add('hide');render();startClock();sfx('step');
+ talk([['','Kleinbrunn, an einem Morgen im Herbst.'],['funzel','Aufwachen, Partner! Schnell, schau dir das an!'],['funzel','Über Nacht ist ganz Kleinbrunn GRAU geworden. Die Dächer, die Blumen, der Himmel – sogar ich! Dabei bin ich eine Laterne. Ich sollte LEUCHTEN!'],['funzel','Siehst du den Turm da hinten rechts? Da quillt grauer Nebel raus. Wetten, das hat was damit zu tun?'],['funzel','Tipp einfach auf alles, was dir auffällt. Gegenstände wählst du unten aus und benutzt sie dann im Bild. Und wenn du nicht weiterweißt: Ich hab immer einen Tipp für dich.']])}
+function showEnd(){clearInterval(ticking);save();const m=Math.max(1,Math.round(S.t/60));$('etime').textContent=`Ihr habt alle Farben in ${m} Minute${m===1?'':'n'} zurückgeholt – und ganz nebenbei einen Grafen von seinem Schnupfen befreit.`;$('elamp').innerHTML=funzelSVG();
+ const e=$('end');e.querySelectorAll('.conf').forEach(c=>c.remove());const C=['#e23b3f','#ffd23f','#3a7bd5','#4caf50','#f28a24','#8e5bbf','#ff9cc2'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${C[i%7]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s`;e.appendChild(c)}
+ e.classList.remove('hide')}
+
+/* Start */
+sndIcon();
+const sv=load();if(sv){Object.assign(S,sv,{sel:null})}applyColors();render();showTitle();
+window.FUNZEL={S,SC,render,applyColors};
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
