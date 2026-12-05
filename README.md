@@ -1,8 +1,15 @@
-# Funzel und der Farbdieb
+# Funzel – Abenteuer in Kleinbrunn
 
-Ein kleines Point-and-Click-Abenteuer als PWA – läuft komplett im Browser, auch offline.
+Vier kleine Point-and-Click-Abenteuer mit **Funzel**, einer sprechenden Laterne. Das Spiel läuft komplett im Browser, auch offline, und ist als PWA installierbar.
 
-Über Nacht ist das Städtchen Kleinbrunn grau geworden. Zusammen mit der sprechenden Laterne **Funzel** findest du heraus, wer die Farben gestohlen hat, und holst sie zurück. Mit jedem gelösten Rätsel wird die Welt ein Stück bunter: erst Rot, dann Gelb, dann Blau – und wo zwei Grundfarben zurück sind, tauchen auch die Mischfarben wieder auf.
+| Teil | Titel | Der Kniff |
+|---|---|---|
+| 1 | Funzel und der Farbdieb | Die Welt ist grau. Jedes Rätsel bringt eine Grundfarbe zurück, Mischfarben tauchen von selbst auf. |
+| 2 | Funzel und die lange Nacht | Die Sonne geht nicht auf. Nur was beleuchtet ist, kann man sehen und benutzen. |
+| 3 | Funzel und der Spiegeljahrmarkt | Durch einen Zauberspiegel geht es in eine gespiegelte Welt. Was man hier tut, spiegelt sich drüben. |
+| 4 | Funzels Funke | Mit einer Zeituhr geht es hundert Jahre zurück, zur Uhrmacherin, die Funzel gebaut hat. |
+
+Jeder Teil ist für sich spielbar und dauert etwa 15 bis 30 Minuten.
 
 ## Spielen
 
@@ -11,13 +18,16 @@ Ein kleines Point-and-Click-Abenteuer als PWA – läuft komplett im Browser, au
 - Gegenstand antippen, dann einen zweiten: kombinieren
 - **Tipp**: Funzel verrät, was als Nächstes zu tun ist
 - **Zeigen**: blendet kurz alle klickbaren Stellen ein
-- Der Spielstand wird automatisch im Browser gespeichert
+- Der Spielstand wird pro Teil automatisch auf dem Gerät gespeichert
 
-Am schönsten im Querformat. Spieldauer etwa 15–30 Minuten.
+## Aufbau
 
-## Technik
+- `index.html`: Oberfläche und Layout
+- `engine.js`: Spiel-Engine (Farben, Dialoge, Inventar, Szenen, Speichern, Kapitelauswahl)
+- `art.js`: wiederverwendbare Schauplätze von Kleinbrunn
+- `teil1.js` bis `teil4.js`: die vier Abenteuer
+- `datenschutz.html`: Datenschutzerklärung (vor der Veröffentlichung Name und Kontakt eintragen)
+- `fonts/`: Schrift Fredoka, lokal eingebunden (SIL Open Font License 1.1, siehe `fonts/OFL-Fredoka.txt`)
+- `manifest.webmanifest` + `sw.js`: Installation und Offline-Betrieb
 
-- Eine einzige `index.html` ohne Build-Schritt, alle Grafiken als SVG im Code
-- Farbsystem: Jede Farbe ist an die Grundfarben r/y/b gebunden und wird grau dargestellt, bis alle ihre Grundfarben befreit sind
-- `manifest.webmanifest` + `sw.js` für Installation und Offline-Betrieb
-- Hosting z. B. über GitHub Pages (Branch `main`, Ordner `/`)
+Kein Build-Schritt nötig. Hosting z. B. über GitHub Pages (Branch `main`, Ordner `/`).
