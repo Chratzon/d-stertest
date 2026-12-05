@@ -15,7 +15,7 @@ const lantern=(x,y,lit)=>`<g transform="translate(${x} ${y})">${ln('M0 -18 V-6',
 
 /* ---------- Szenen ---------- */
 const lightsMarkt=()=>{const L=[[95,248,120],[59,166,50],[191,166,50],[189,240,60],[573,250,70],[735,135,30],[420,62,60],[400,330,70]];if(f().lampe)L.push([700,210,250]);return L};
-function hof(){const o=f();let s=`<rect width="800" height="450" ${kn('nightSky')}/>${stars(45,11)}<circle cx="650" cy="70" r="26" ${kn('moon')}/><circle cx="661" cy="64" r="22" ${kn('nightSky')}/>`;
+function hof(o=f()){let s=o.day?`<rect width="800" height="450" ${kn('sky')}/><circle cx="650" cy="70" r="30" ${kn('sun')}/>`+FZ.cloud(300,60,.8):`<rect width="800" height="450" ${kn('nightSky')}/>${stars(45,11)}<circle cx="650" cy="70" r="26" ${kn('moon')}/><circle cx="661" cy="64" r="22" ${kn('nightSky')}/>`;
  s+=`<path d="M0 260 Q200 220 420 250 T800 230 V450 H0Z" ${kn('hill2')}/><rect y="360" width="800" height="90" ${kn('hill')}/><path d="M640 450 Q700 330 800 300 V330 Q730 360 700 450Z" ${kn('wood3')}/>`;
  s+=`<rect x="80" y="172" width="260" height="208" ${k('barn')}/><path d="M60 182 L210 92 L360 182Z" ${k('wood2')}/><rect x="190" y="120" width="40" height="40" ${k('dark')}/>${ln('M210 120 V160 M190 140 H230',3)}`;
  s+=`<rect x="146" y="236" width="128" height="144" ${k('dark')}/>`;
@@ -26,11 +26,11 @@ function hof(){const o=f();let s=`<rect width="800" height="450" ${kn('nightSky'
  s+=`${ln('M300 196 V206',2.5)}`+lantern(300,224,o.stall);
  if(!o.eimer)s+=`<path d="M104 362 L110 398 H136 L142 362Z" ${k('metal')}/>${ln('M106 362 Q123 342 140 362',2.5)}`;
  s+=`<rect x="440" y="248" width="100" height="70" ${k('wood')}/><path d="M430 252 L490 214 L550 252Z" ${k('roofRed')}/><rect x="474" y="278" width="30" height="40" ${k('dark')}/>${ln('M450 318 V350 M530 318 V350',5)}${ln('M470 350 L500 318',4)}`;
- s+=hen(482,292)+`<text class="zz" x="500" y="236" font-size="14">z z</text>`;
+ s+=hen(482,292)+(o.day?'':`<text class="zz" x="500" y="236" font-size="14">z z</text>`);
  let fz='';for(let x=580;x<=800;x+=44)fz+=`<rect x="${x}" y="300" width="12" height="72" rx="2" ${k('wood3')}/>`;s+=`<rect x="570" y="314" width="230" height="10" ${k('wood3')}/><rect x="570" y="344" width="230" height="10" ${k('wood3')}/>`+fz;
- if(!has('kasimir')&&!o.kasimirOben)s+=`<g transform="translate(630 300) scale(.85)">${ART.rooster(o.warm)}</g>`;
+ if(o.kasimir!==false&&!has('kasimir')&&!o.kasimirOben)s+=`<g transform="translate(630 300) scale(.85)">${ART.rooster(o.warm)}</g>`;
  return s}
-function wald(){const o=f();let s=`<rect width="800" height="450" ${kn('nightSky')}/>${stars(30,5)}`;
+function wald(o=f()){let s=`<rect width="800" height="450" ${kn('nightSky')}/>${stars(30,5)}`;
  s+=`<path d="M0 300 Q200 270 400 300 T800 290 V450 H0Z" ${kn('hill2')}/><rect y="380" width="800" height="70" ${kn('tree')}/>`;
  [[60,1.3],[200,1.1],[320,.9],[760,1.2]].forEach(([x,sc])=>{s+=`<g transform="translate(${x} 300) scale(${sc})"><rect x="-14" y="-200" width="28" height="240" ${k('trunk')}/><circle cx="0" cy="-200" r="70" ${k('tree')}/><circle cx="-50" cy="-160" r="44" ${k('tree')}/><circle cx="50" cy="-170" r="48" ${k('tree')}/></g>`});
  s+=`<path d="M540 400 Q560 200 560 80 L680 80 Q680 200 700 400Z" ${k('trunk')}/><circle cx="560" cy="60" r="70" ${k('tree')}/><circle cx="680" cy="50" r="76" ${k('tree')}/><circle cx="620" cy="30" r="70" ${k('tree')}/>`;
@@ -146,6 +146,7 @@ function hint(){const o=f();
  if(has('kasimir'))return 'Kasimir muss vom höchsten Punkt im Ort krähen: oben im Turm vom Grafen, am Fenster.';
  return 'Wir haben es fast geschafft!'}
 
+window.ART2={hof,wald,berta,queen,hen,bee,lantern,mushroom};
 const kasPic=()=>`<g transform="translate(0 0)">${ART.rooster(true)}</g>`;
 FZ.add({n:2,title:'Funzel und die lange Nacht',teaser:'Die Sonne will einfach nicht aufgehen.',start:'markt',
  endTitle:'Guten Morgen!',endSub:'Die Sonne scheint wieder über Kleinbrunn.',

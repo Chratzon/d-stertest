@@ -129,14 +129,14 @@ svg.addEventListener('pointerleave',hideLbl);
 svg.addEventListener('click',e=>{if(dlgOn){sfx('click');return next()}const t=e.target.closest('[data-i]');if(!t){if(S.sel){S.sel=null;renderInv()}return}
  const h=curHS[+t.dataset.i];sfx('click');
  if(h.go){return go(h.go)}
- if(S.sel){const it=S.sel;S.sel=null;renderInv();if(h.use&&h.use[it])return h.use[it]();if(h.no)return h.no(it);return F(NOPE[Math.floor(Math.random()*NOPE.length)])}
+ if(S.sel){const it=S.sel;S.sel=null;renderInv();if(h.use&&h.use[it])return h.use[it]();if(h.no)return h.no(it);return talk([[C.hintWho||'funzel',NOPE[Math.floor(Math.random()*NOPE.length)]]])}
  if(h.act)h.act();save()});
 $('inv').addEventListener('click',e=>{if(dlgOn)return;const b=e.target.closest('[data-it]');if(!b)return;const id=b.dataset.it;sfx('click');
  if(!S.sel){S.sel=id;return renderInv()}
  if(S.sel===id){S.sel=null;return renderInv()}
  const pair=[S.sel,id].sort().join('+');S.sel=null;
  const r=C.recipes&&C.recipes[pair];if(r)return r();
- renderInv();F('Das lässt sich nicht miteinander kombinieren.')});
+ renderInv();talk([[C.hintWho||'funzel','Das lässt sich nicht miteinander kombinieren.']])});
 
 /* ---------- Zahlenschloss (wiederverwendbar) ---------- */
 let lockCb=null;
@@ -210,7 +210,7 @@ $('chlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  const n=+b.dataset.n,sv=load(n);startChapter(n,!sv||!!(sv.f&&sv.f.ende))});
 function startChapter(n,fresh){
  const run=()=>{Q=[];dlgOn=false;$('dlgw').classList.add('hide');applyColors();$('title').classList.add('hide');$('end').classList.add('hide');$('meter').classList.add('hide');
-  render();save();startClock();sfx('step');if(C.init)C.init(fresh);if(fresh)talk(C.intro.slice());else F(C.hint())};
+  render();save();startClock();sfx('step');if(C.init)C.init(fresh);if(fresh)talk(C.intro.slice());else talk([[C.hintWho||'funzel',C.hint()]])};
  if(fresh)return askPlayer(p=>{C=CH[n];S.ch=n;clear(n);Object.assign(S,{scene:C.start,inv:[],f:{},col:{...(C.col||ALL)},sel:null,ms:0,hints:0,p});run()});
  C=CH[n];S.ch=n;Object.assign(S,{p:'',ms:0,hints:0},load(n),{sel:null});if(!S.col)S.col={...ALL};
  if(!S.p)return askPlayer(p=>{S.p=p;run()});run()}
@@ -245,7 +245,7 @@ $('bells').addEventListener('click',e=>{const b=e.target.closest('.bell');if(!b|
 $('melListen').onclick=()=>{if(!melBusy&&melCfg&&melCfg.listen)playNotes(melCfg.listen)};
 $('melClose').onclick=()=>{$('mel').classList.add('hide');const cb=melCfg&&melCfg.cancel;melCfg=null;if(cb)cb()};
 
-$('bHint').onclick=()=>{if(dlgOn)return;sfx('click');S.hints=(S.hints||0)+1;save();F(C.hint())};
+$('bHint').onclick=()=>{if(dlgOn)return;sfx('click');S.hints=(S.hints||0)+1;save();talk([[C.hintWho||'funzel',C.hint()]])};
 
 function boot(){sndIcon();showTitle();if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}}
 

@@ -25,7 +25,7 @@ function wheel(o){const cx=220,cy=200,R=148;let s=`${thick(`M${cx} ${cy} L130 40
  s+=`<circle cx="${cx}" cy="${cy}" r="12" ${k('metal2')}/>`;return s}
 
 /* ---------- Szenen-Bilder ---------- */
-function jahrmarkt(m){const o=f();let s=`<rect width="800" height="450" ${kn('sky')}/>`+cloud(470,60,.9)+cloud(720,90,.6)+`<path d="M0 300 Q200 260 420 290 T800 270 V450 H0Z" ${kn('hill2')}/><rect y="360" width="800" height="90" ${kn('hill')}/><path d="M0 410 Q400 380 800 410 V450 H0Z" ${kn('wood3')}/>`;
+function jahrmarkt(m,o=f()){let s=`<rect width="800" height="450" ${kn('sky')}/>`+cloud(470,60,.9)+cloud(720,90,.6)+`<path d="M0 300 Q200 260 420 290 T800 270 V450 H0Z" ${kn('hill2')}/><rect y="360" width="800" height="90" ${kn('hill')}/><path d="M0 410 Q400 380 800 410 V450 H0Z" ${kn('wood3')}/>`;
  s+=wheel({mirror:m,run:!m&&o.rad,unten:o.rad,muemmelWeg:o.muemmel});
  s+=`<path d="M186 404 h70 v-10 h-14 v-10 h-14 v-10 h-14 v30z" ${k('wood2')}/>`;
  if(!m&&!o.muenze)s+=`<circle cx="232" cy="414" r="6" ${k('brass')}/><path class="glit" d="M244 404 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#fff"/>`;
@@ -173,6 +173,7 @@ function hint(){const o=f();
   return 'Mümmels Gondel ist jetzt unten. Lock ihn mit der Karotte!'}
  return 'Bring Mümmel zurück zu Fabulon!'}
 
+window.ART3={jahrmarkt,fabulon,fabHead,muemmel,lotteHead,oleHead,star,wheel};
 FZ.add({n:3,title:'Funzel und der Spiegeljahrmarkt',teaser:'Ein Zauberhase steckt im Spiegel fest.',start:'jahrmarkt',
  endTitle:'Hokus Pokus!',endSub:'Mümmel ist wieder da.',
  people:{

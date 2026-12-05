@@ -111,6 +111,7 @@ function hint(){const o=f();
  if(!o.amalie)return 'In der Uhrmacherei von damals arbeitet jemand an einer Laterne …';
  return 'Gib Amalie den Sternenstein!'}
 
+window.ART4={josef,josefHead,sheep};
 const amaliePic=()=>ART.amalieHead();
 FZ.add({n:4,title:'Funzels Funke',teaser:'Funzel flackert. Eine Reise hundert Jahre zurück.',start:'markt',
  endTitle:'Funzel strahlt!',endSub:'Hell wie am ersten Tag.',

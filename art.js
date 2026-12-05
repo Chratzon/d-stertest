@@ -26,8 +26,8 @@ function markt(o={}){
  s+=`<rect x="34" y="286" width="122" height="14" ${k('wood2')}/>`+fl.map(([c,x])=>`<circle cx="${x}" cy="281" r="7" ${k(c)}/><circle cx="${x}" cy="281" r="2.5" ${kn('yellow')}/>`).join('');
  s+=`<rect x="166" y="218" width="46" height="107" ${k('door')}/><rect x="174" y="226" width="30" height="24" ${o.night?k('winLit'):k('glass')}/><circle cx="203" cy="276" r="3.5" ${k('brass')}/>`;
  if(!o.night)s+=pigeon(200,104,-1);
- s+=`<rect x="388" y="240" width="24" height="96" ${k('stone')}/><ellipse cx="400" cy="244" rx="34" ry="9" ${k('stone')}/>${tl('M400 238 Q368 232 366 270 M400 238 Q432 232 434 270','water',4)}`;
- s+=`<path d="M315 335 L319 378 Q400 397 481 378 L485 335Z" ${k('stone2')}/><ellipse cx="400" cy="335" rx="85" ry="18" ${k('stone')}/><ellipse cx="400" cy="336" rx="73" ry="12" ${kn('water')}/>`;
+ s+=`<rect x="388" y="240" width="24" height="96" ${k('stone')}/><ellipse cx="400" cy="244" rx="34" ry="9" ${k('stone')}/>${o.dry?'':tl('M400 238 Q368 232 366 270 M400 238 Q432 232 434 270',o.frozen?'glass':'water',4)}`;
+ s+=`<path d="M315 335 L319 378 Q400 397 481 378 L485 335Z" ${k('stone2')}/><ellipse cx="400" cy="335" rx="85" ry="18" ${k('stone')}/><ellipse cx="400" cy="336" rx="73" ry="12" ${kn(o.dry?'stone3':o.frozen?'glass':'water')}/>`;
  if(o.glitter)s+=`<path class="glit" d="M430 333 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z" fill="#fff"/>`;
  s+=`<rect x="530" y="150" width="150" height="175" ${k('wallBlue')}/><path d="M515 156 L605 76 L695 156Z" ${k('roofBlue')}/><rect x="530" y="150" width="150" height="8" ${k('timber')}/><rect x="530" y="150" width="8" height="175" ${k('timber')}/><rect x="672" y="150" width="8" height="175" ${k('timber')}/><rect x="530" y="210" width="150" height="8" ${k('timber')}/>`;
  s+=`<rect x="546" y="164" width="118" height="38" rx="5" ${k('paper')}/>`+gear(561,183,8)+gear(649,183,8)+txt(605,188,12,'LINSNER');
