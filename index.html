@@ -113,7 +113,7 @@ button{font:inherit;color:inherit}
 </div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov{position:fixed;inset:0;z-index:20;display:flex;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain}
 #title{background:#1a1720}
 #title>svg{position:fixed;inset:0;width:100%;height:100%;filter:blur(3px) brightness(.5);transform:scale(1.06)}
 .tcard{position:relative;text-align:center;max-width:560px;width:100%;margin:auto}
@@ -139,15 +139,29 @@ button{font:inherit;color:inherit}
 .tcard .foot{display:block;margin-top:16px;color:#a79fb5;font-size:13px}
 .tcard .foot a{color:#c9c1d8}
 #lock{background:#120f17cc}
-.lockbox{background:#2b2833;border:3px solid #4a6fa5;border-radius:20px;padding:18px 20px;text-align:center;box-shadow:0 20px 50px #000a}
+.lockbox{margin:auto;background:#2b2833;border:3px solid #4a6fa5;border-radius:20px;padding:18px 20px;text-align:center;box-shadow:0 20px 50px #000a}
 .lockbox .lt{font-weight:600;margin-bottom:10px}
 .dials{display:flex;gap:12px;justify-content:center;margin-bottom:12px}
 .dial{display:flex;flex-direction:column;align-items:center;gap:4px}
 .dial button{width:56px;height:44px;border-radius:12px;border:0;background:#3a3545;font-size:20px;cursor:pointer}
 .dial .d{width:56px;height:62px;border-radius:12px;background:#15131a;border:2px solid #4a6fa5;font-size:38px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#cfe3ff}
-#end{background:#1a1720ee;overflow:hidden}
+#end{background:#1a1720ee}
+#confw{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#end .tcard{z-index:1}
 .conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-height:520px){
+ .tcard .lamp{width:46px}
+ #end .tcard h1{font-size:34px}
+ #end .tcard h2{font-size:18px;margin:2px 0 8px}
+ #end .tcard p{font-size:14px;margin-bottom:8px;max-width:620px}
+ #end .tcard{max-width:680px}
+ .erank{padding:6px 12px}
+ #end .big{min-height:44px;font-size:16px;padding:0 18px;margin:3px}
+ .panel{padding:14px}
+ .panel h2{font-size:22px}
+ #bells{margin:8px 0}.bell{height:64px}
+}
 </style>
 <div id="title" class="ov">
   <svg id="tsvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
@@ -172,6 +186,7 @@ button{font:inherit;color:inherit}
 </div>
 
 <div id="end" class="ov hide">
+  <div id="confw"></div>
   <div class="tcard">
     <svg class="lamp" id="elamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
     <h1 id="etitle" style="color:#ff9cc2">Geschafft!</h1>

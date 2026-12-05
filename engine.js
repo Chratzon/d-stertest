@@ -222,7 +222,7 @@ function showEnd(text){clearInterval(ticking);
  $('etime').textContent=text.replace('{min}',`${fmt(S.ms)} Minuten`);$('elamp').innerHTML=funzelSVG({happy:true,dim:false});
  $('erank').innerHTML=rank<0?'':`<b>${esc(S.p)}</b>: ${fmt(S.ms)} · ${S.hints?S.hints+(S.hints===1?' Tipp':' Tipps'):'ohne Tipp'}<br>${rank===0?(E.length>1?'Neue Bestzeit! Platz 1 in der Bestenliste.':'Erster Eintrag in der Bestenliste!'):`Platz ${rank+1} von ${E.length} in der Bestenliste.`}`;
  const nx=CH[C.n+1];$('bNext').classList.toggle('hide',!nx);if(nx)$('bNext').textContent=`Weiter mit Teil ${nx.n}`;
- const e=$('end');e.querySelectorAll('.conf').forEach(c=>c.remove());const CC=['#e23b3f','#ffd23f','#3a7bd5','#4caf50','#f28a24','#8e5bbf','#ff9cc2'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${CC[i%7]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s`;e.appendChild(c)}
+ const e=$('end'),cw=$('confw');cw.innerHTML='';const CC=['#e23b3f','#ffd23f','#3a7bd5','#4caf50','#f28a24','#8e5bbf','#ff9cc2'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${CC[i%7]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s`;cw.appendChild(c)}
  e.classList.remove('hide')}
 $('bNext').onclick=()=>{const n=C.n+1;const sv=load(n);startChapter(n,!sv||!!(sv.f&&sv.f.ende))};
 $('bOver').onclick=()=>{$('end').classList.add('hide');showTitle()};
