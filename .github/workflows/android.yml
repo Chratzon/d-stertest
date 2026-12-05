@@ -1,0 +1,73 @@
+name: Android-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'datenschutz.html']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      HAS_UPLOAD_KEY: ${{ secrets.FUNZEL_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Spieldateien in die App kopieren
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Test-APK bauen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Funzel-1.0.${VERSION_CODE}.apk"
+
+      - name: APK als Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-1.0.${VERSION_CODE}" "Funzel-1.0.${VERSION_CODE}.apk" \
+            --title "Funzel 1.0.${VERSION_CODE} (Test-App)" \
+            --notes "Test-APK zum direkten Installieren auf Android. Datei auf dem Handy öffnen und die Installation erlauben. Neue Versionen lassen sich einfach drüberinstallieren." \
+            --latest
+
+      - name: Store-Paket (AAB) bauen
+        if: env.HAS_UPLOAD_KEY == 'true'
+        working-directory: android
+        env:
+          FUNZEL_KEYSTORE: ${{ runner.temp }}/upload.keystore
+          FUNZEL_KEYSTORE_PASSWORD: ${{ secrets.FUNZEL_KEYSTORE_PASSWORD }}
+          FUNZEL_KEY_ALIAS: ${{ secrets.FUNZEL_KEY_ALIAS }}
+          FUNZEL_KEY_PASSWORD: ${{ secrets.FUNZEL_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.FUNZEL_KEYSTORE_BASE64 }}" | base64 -d > "$FUNZEL_KEYSTORE"
+          ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          name: Funzel-1.0.${{ github.run_number }}-playstore
+          path: android/app/build/outputs/bundle/release/app-release.aab

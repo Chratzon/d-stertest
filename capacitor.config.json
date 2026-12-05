@@ -1,0 +1,8 @@
+{
+  "appId": "de.chratzon.funzel",
+  "appName": "Funzel",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#221f29"
+  }
+}

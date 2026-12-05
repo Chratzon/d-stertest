@@ -1,0 +1,15 @@
+{
+  "name": "funzel-kleinbrunn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Funzel – Abenteuer in Kleinbrunn (Android-App via Capacitor)",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "npm run www && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  }
+}

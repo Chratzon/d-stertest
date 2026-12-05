@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Funzel</string>
+    <string name="title_activity_main">Funzel</string>
+    <string name="package_name">de.chratzon.funzel</string>
+    <string name="custom_url_scheme">de.chratzon.funzel</string>
+</resources>
