@@ -38,3 +38,13 @@ Jeder Teil ist für sich spielbar und dauert etwa 15 bis 30 Minuten.
 - `manifest.webmanifest` + `sw.js`: Installation und Offline-Betrieb
 
 Kein Build-Schritt nötig. Hosting z. B. über GitHub Pages (Branch `main`, Ordner `/`).
+
+## Android-App
+
+Das Spiel wird mit [Capacitor](https://capacitorjs.com) als Android-App verpackt. Android Studio ist dafür nicht nötig – GitHub baut die App automatisch.
+
+- **Test-App:** Bei jedem Push auf `main` baut der Workflow `.github/workflows/android.yml` eine APK und hängt sie an ein neues Release (`app-1.0.<Nummer>`). Auf dem Handy die APK öffnen und die Installation erlauben. Neue Versionen lassen sich drüberinstallieren, der Spielstand bleibt erhalten.
+- **Play Store:** Für das Store-Paket (AAB) braucht es einen eigenen Upload-Schlüssel. Sobald die Secrets `FUNZEL_KEYSTORE_BASE64`, `FUNZEL_KEYSTORE_PASSWORD`, `FUNZEL_KEY_ALIAS` und `FUNZEL_KEY_PASSWORD` im Repo hinterlegt sind, baut der Workflow zusätzlich eine signierte AAB (als Download im jeweiligen Workflow-Lauf).
+- App-ID: `de.chratzon.funzel` (vor der ersten Store-Veröffentlichung prüfen – sie lässt sich danach nicht mehr ändern).
+- `android/app/funzel-test.keystore` ist nur ein Test-Schlüssel mit bekanntem Passwort. Für den Store nie verwenden.
+- Lokal: `npm install`, dann `npm run sync` kopiert die Spieldateien in das Android-Projekt.
