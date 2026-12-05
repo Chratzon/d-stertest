@@ -125,6 +125,7 @@ function hint(){const o=f();
  if(!o.sternOben){if(!has('stab')&&!has('sternstab'))return o.zuHoch?'Herr Linsner hat einen langen Laternenstab.':'Bring den Stern zum Weihnachtsbaum.';if(has('stab'))return 'Steck den Stern auf den Laternenstab: Wähl eins aus und tipp aufs andere.';return 'Jetzt mit dem Stern am Stab zum Weihnachtsbaum!'}
  return 'Fast geschafft!'}
 
+window.ART5={paul,snowman,drift};
 FZ.add({n:5,title:'Funzel und der Wintermarkt',teaser:'Der Sturm hat den Weihnachtsstern weggeweht.',start:'markt',
  endTitle:'Frohe Weihnachten!',endSub:'Der Wintermarkt ist eröffnet.',
  people:{paul:['Paul','#ff8a8d','-30 -150 60 60',()=>paul(0,0,f().nase)],linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(true)],mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(true)]},

@@ -1,7 +1,7 @@
 {
   "name": "Funzel – Abenteuer in Kleinbrunn",
   "short_name": "Funzel",
-  "description": "Vier kleine Klick-Abenteuer mit Funzel, der sprechenden Laterne.",
+  "description": "Zehn kleine Klick-Abenteuer mit Funzel, der sprechenden Laterne.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

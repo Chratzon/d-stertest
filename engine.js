@@ -237,7 +237,7 @@ let melCfg=null,melIn=[],melBusy=false;
 function bellBtn(i){const b=$('bells').children[i];if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),260)}}
 function playNotes(seq,cb){melBusy=true;seq.forEach((n,i)=>setTimeout(()=>{tone(n);bellBtn(n)},i*480));setTimeout(()=>{melBusy=false;if(cb)cb()},seq.length*480+200)}
 function melody(cfg){melCfg=cfg;melIn=[];$('meltitle').textContent=cfg.title;$('melhint').textContent=cfg.hint||'';
- $('bells').innerHTML=NOTE.map((x,i)=>`<button class="bell" data-b="${i}" style="--c:${x.c}" aria-label="Glocke ${x.n}"><span>${x.n}</span></button>`).join('');
+ $('bells').innerHTML=NOTE.map((x,i)=>{const off=(cfg.disabled||[]).includes(i);return `<button class="bell${off?' off':''}" data-b="${i}" style="--c:${x.c}" aria-label="Glocke ${x.n}${off?' (fehlt)':''}"${off?' disabled':''}><span>${off?'?':x.n}</span></button>`}).join('');
  $('melListen').classList.toggle('hide',!cfg.listen);drawMelIn();$('mel').classList.remove('hide');if(cfg.listen&&cfg.autoplay!==false)setTimeout(()=>playNotes(cfg.listen),400)}
 function drawMelIn(){const t=melCfg.target;$('meldots').innerHTML=(t?t.map((x,i)=>{const v=melIn[melIn.length-t.length+i];return `<i style="background:${v!=null&&melIn.length>=t.length-i?NOTE[v].c:'transparent'}"></i>`}).join(''):melIn.slice(-12).map(v=>`<i style="background:${NOTE[v].c}"></i>`).join(''))}
 $('bells').addEventListener('click',e=>{const b=e.target.closest('.bell');if(!b||melBusy)return;const i=+b.dataset.b;tone(i);bellBtn(i);melIn.push(i);

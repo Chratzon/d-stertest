@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* VOICE: verspieltes Bilderbuch-Abenteuer, abends am Sofa gespielt
-   IDEA: ein Klick-Abenteuer in vier Teilen, jeder mit eigenem Kniff (Farbe, Licht, Spiegel, Zeit)
+   IDEA: ein Klick-Abenteuer in zehn Teilen, jeder mit eigenem Kniff
    PICTURE: handgezeichnete SVG-Szenen, die sich mit jedem Rätsel verändern
    COLOUR+TYPE: Nachtviolett-Gehäuse, Laternengelb als Akzent, Fredoka (lokal eingebunden)
    LAYOUT: Bühne oben, Inventar darunter; im Querformat Inventar seitlich */
@@ -155,7 +155,7 @@ button{font:inherit;color:inherit}
     <svg class="lamp" id="tlamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
     <h1>Funzel</h1>
     <h2>Abenteuer in Kleinbrunn</h2>
-    <p>Vier kleine Klick-Abenteuer mit einer sprechenden Laterne. Jeder Teil ist für sich spielbar.</p>
+    <p>Zehn kleine Klick-Abenteuer mit einer sprechenden Laterne. Jeder Teil ist für sich spielbar.</p>
     <div id="chlist"></div>
     <button class="big sec" id="bBoard" style="margin-top:14px">Bestenliste</button>
     <span class="foot">Am schönsten im Querformat · <a href="datenschutz.html">Datenschutz</a></span>
@@ -217,6 +217,7 @@ button{font:inherit;color:inherit}
 .ch .best{color:#9fd98b!important;font-size:13px!important}
 #bells{display:flex;gap:10px;justify-content:center;margin:14px 0}
 .bell{width:58px;height:82px;border:0;border-radius:14px 14px 30px 30px;background:var(--c);box-shadow:0 5px 0 #0007, inset 0 -10px 0 #0002;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:700;font-size:18px;color:#2a2233;transition:transform .1s}
+.bell.off{opacity:.25;cursor:not-allowed;background:#555}
 .bell.hit{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 #0007;filter:brightness(1.25)}
 #meldots{display:flex;gap:6px;justify-content:center;min-height:18px;margin-bottom:12px}
 #meldots i{width:16px;height:16px;border-radius:50%;border:2px solid #6b6378}
@@ -256,6 +257,9 @@ button{font:inherit;color:inherit}
 <script src="teil5.js"></script>
 <script src="teil6.js"></script>
 <script src="teil7.js"></script>
+<script src="teil8.js"></script>
+<script src="teil9.js"></script>
+<script src="teil10.js"></script>
 <script>FZ.boot();window.FUNZEL=FZ;</script>
 </body>
 </html>
