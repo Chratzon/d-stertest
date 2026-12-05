@@ -39,6 +39,11 @@ button{font:inherit;color:inherit}
 .showhs .hs{fill:rgba(255,212,107,.2);stroke:#ffd46b;stroke-width:3;stroke-dasharray:9 7}
 #lbl{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);background:#1c1922dd;padding:4px 14px;border-radius:99px;font-size:clamp(12px,2.1cqw,18px);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
 #lbl.on{opacity:1}
+#timer{position:absolute;right:2%;top:2.5%;background:#1c1922cc;padding:3px 12px;border-radius:99px;font-size:clamp(12px,1.9cqw,16px);font-variant-numeric:tabular-nums;pointer-events:none;color:#ffe9a8;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meter{position:absolute;left:2%;top:2.5%;background:#1c1922cc;padding:4px 12px;border-radius:99px;font-size:clamp(12px,1.9cqw,16px);display:flex;align-items:center;gap:8px;pointer-events:none;color:#cfe9ff}
+#meter i{display:block;width:clamp(60px,14cqw,140px);height:10px;border-radius:9px;background:#0006;overflow:hidden}
+#meter b{display:block;height:100%;background:#6fc3ff;transition:width .25s linear}
+#meter.warn b{background:#ff6b6b}#meter.warn{animation:tw .8s infinite}
 #lbl b{color:var(--acc);font-weight:600}
 #dlgw{position:absolute;inset:0;display:flex;align-items:flex-end;padding:2.2%;cursor:pointer}
 #dlg{width:100%;display:flex;gap:12px;align-items:flex-start;background:#1b1821ee;border:2px solid #4a4356;border-radius:16px;padding:10px 14px;animation:pop .18s ease-out}
@@ -66,6 +71,8 @@ button{font:inherit;color:inherit}
     <div id="stage">
       <svg id="scene" viewBox="0 0 800 450" aria-label="Spielszene"></svg>
       <div id="lbl"></div>
+      <div id="timer" class="hide"></div>
+      <div id="meter" class="hide"></div>
     </div>
     <div id="dlgw" class="hide"><div id="dlg"></div></div>
   </div>
@@ -150,6 +157,7 @@ button{font:inherit;color:inherit}
     <h2>Abenteuer in Kleinbrunn</h2>
     <p>Vier kleine Klick-Abenteuer mit einer sprechenden Laterne. Jeder Teil ist für sich spielbar.</p>
     <div id="chlist"></div>
+    <button class="big sec" id="bBoard" style="margin-top:14px">Bestenliste</button>
     <span class="foot">Am schönsten im Querformat · <a href="datenschutz.html">Datenschutz</a></span>
   </div>
 </div>
@@ -169,10 +177,75 @@ button{font:inherit;color:inherit}
     <h1 id="etitle" style="color:#ff9cc2">Geschafft!</h1>
     <h2 id="esub"></h2>
     <p id="etime"></p>
+    <p id="erank" class="erank"></p>
     <button class="big" id="bNext">Weiter</button>
+    <button class="big sec" id="bEndBoard">Bestenliste</button>
     <button class="big sec" id="bOver">Zur Übersicht</button>
   </div>
 </div>
+
+<style>
+#who,#board,#mel{background:#120f17e6;z-index:30}
+.panel{background:#2b2833;border:3px solid #4a4356;border-radius:22px;padding:20px;width:min(100%,440px);text-align:center;box-shadow:0 20px 50px #000a;margin:auto}
+.panel h2{margin:4px 0 4px;font-size:26px;line-height:1.1}
+.panel p{margin:0 0 12px;color:#cfc7dc}
+.panel .lamp{width:64px;display:block;margin:0 auto}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.chip{display:flex;border-radius:99px;background:#3a3545;overflow:hidden}
+.chip .cn{border:0;background:none;padding:0 6px 0 16px;min-height:44px;font-size:17px;font-weight:600;cursor:pointer}
+.chip .cx{border:0;background:none;color:#a79fb5;width:36px;font-size:20px;cursor:pointer}
+#whoform{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#whoname{flex:1 1 180px;min-height:52px;border-radius:14px;border:2px solid #4a4356;background:#1b1821;color:var(--tx);font:inherit;font-size:18px;padding:0 14px}
+#whoname:focus{outline:3px solid var(--acc);outline-offset:1px}
+.linkbtn{border:0;background:none;color:#b7afc4;text-decoration:underline;margin-top:10px;min-height:44px;cursor:pointer}
+#btabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.tab{width:44px;height:44px;border-radius:12px;border:0;background:#3a3545;font-weight:600;cursor:pointer}
+.tab.on{background:#ffd46b;color:#2a2233}
+#btitle{font-weight:600;margin:4px 0 8px}
+#blist{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:grid;gap:6px}
+#blist li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"rk nm tm" "rk ht ht";gap:0 10px;align-items:center;background:#35303f;border-radius:12px;padding:8px 12px}
+#blist .rk{grid-area:rk;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#4a4356;font-weight:700}
+#blist .m0 .rk{background:#ffd46b;color:#2a2233}#blist .m1 .rk{background:#d8dde4;color:#2a2233}#blist .m2 .rk{background:#d9955a;color:#2a2233}
+#blist .nm{grid-area:nm;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#blist .tm{grid-area:tm;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+#blist .ht{grid-area:ht;font-size:13px;color:#b7afc4}
+#blist .empty{display:block;text-align:center;color:#b7afc4}
+.erank{background:#2f2b38;border-radius:14px;padding:10px 14px;color:#ffe9a8!important}
+.erank:empty{display:none}
+.ch .best{color:#9fd98b!important;font-size:13px!important}
+#bells{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.bell{width:58px;height:82px;border:0;border-radius:14px 14px 30px 30px;background:var(--c);box-shadow:0 5px 0 #0007, inset 0 -10px 0 #0002;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:700;font-size:18px;color:#2a2233;transition:transform .1s}
+.bell.hit{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 #0007;filter:brightness(1.25)}
+#meldots{display:flex;gap:6px;justify-content:center;min-height:18px;margin-bottom:12px}
+#meldots i{width:16px;height:16px;border-radius:50%;border:2px solid #6b6378}
+@media (max-width:420px){.bell{width:50px;height:74px}}
+</style>
+<div id="who" class="ov hide"><div class="panel" id="whobox">
+  <svg class="lamp" id="wholamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
+  <h2>Wer spielt?</h2>
+  <p>Für die Bestenliste. Ein Spitzname reicht.</p>
+  <div id="chips"></div>
+  <form id="whoform" autocomplete="off"><input id="whoname" maxlength="16" placeholder="Neuer Name" aria-label="Name" enterkeyhint="go"><button class="big" type="submit">Los geht's</button></form>
+  <button class="linkbtn" id="whoBack" type="button">Zurück</button>
+</div></div>
+<div id="board" class="ov hide"><div class="panel">
+  <h2>Bestenliste</h2>
+  <div id="btabs"></div>
+  <div id="btitle"></div>
+  <ol id="blist"></ol>
+  <button class="big sec" id="bclear">Liste leeren</button>
+  <button class="big" id="bBoardClose">Schließen</button>
+</div></div>
+<div id="mel" class="ov hide"><div class="panel">
+  <h2 id="meltitle">Glockenspiel</h2>
+  <p id="melhint"></p>
+  <div id="bells"></div>
+  <div id="meldots"></div>
+  <button class="big sec" id="melListen">Nochmal anhören</button>
+  <button class="big sec" id="melClose">Schließen</button>
+</div></div>
 
 <script src="engine.js"></script>
 <script src="art.js"></script>
