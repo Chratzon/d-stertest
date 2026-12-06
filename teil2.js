@@ -127,7 +127,7 @@ function kasimirHeilen(){drop('warm');f().geheilt=1;render();sfx('crow');
 function grafTalk(){if(f().sonne)return talk([['graf','So ein schöner Morgen! Und alles in Rosarot. Herrlich!']]);
  if(has('kasimir'))return talk([['graf','Gähn … Ein Hahn? In meinem Turm? … Ach so, die Sonne! Natürlich, nur zu – das Fenster ist der höchste Punkt im ganzen Ort.']]);
  talk([['graf','Hmpf? Wer ist da? Es ist dunkel, also schlafe ich. Gute Nacht!'],['funzel','Herr Graf, die Sonne geht nicht auf! Kasimir hat nicht gekräht.'],['graf','Kasimir? Der Hahn vom Mooshof? Dann bringt ihn halt her. Hier oben hört ihn die Sonne bestimmt. Gähn.']])}
-function finale(){drop('kasimir');f().kasimirOben=1;render();save();
+function finale(){if(!FZ.gate())return;drop('kasimir');f().kasimirOben=1;render();save();
  talk([['','Der Graf öffnet das große runde Fenster. Kasimir flattert auf den Sims, plustert sich auf und holt tief Luft …'],()=>{sfx('crow');sfx('end')},['kasimir','KIKERIKIIIIIIII!'],()=>{fadeDark(3500);setTimeout(()=>{f().sonne=1;render();save()},3600)},['','Ganz langsam wird der Himmel hell. Erst rosa, dann orange – und dann blinzelt die Sonne über die Hügel.'],['graf','Ein Sonnenaufgang! Und durch meine rosarote Brille sieht er doppelt so schön aus.'],['kasimir','Kikeriki! Entschuldigung für die Verspätung, liebe Sonne!'],['funzel','Guten Morgen, Kleinbrunn! Endlich kann ich mal Pause machen. Gut gemacht, Partner!'],()=>{f().sonne=1;render();showEnd('Ihr habt in {min} die Sonne geweckt – mit warmer Honigmilch und einem sehr lauten Hahn.')}])}
 function hint(){const o=f();
  if(!o.v_b)return 'Frau Mehligs Bäckerei ist hell erleuchtet. Vielleicht weiß sie, warum es nicht hell wird.';
@@ -148,7 +148,7 @@ function hint(){const o=f();
 
 window.ART2={hof,wald,berta,queen,hen,bee,lantern,mushroom};
 const kasPic=()=>`<g transform="translate(0 0)">${ART.rooster(true)}</g>`;
-FZ.add({n:2,title:'Funzel und die lange Nacht',teaser:'Die Sonne will einfach nicht aufgehen.',start:'markt',
+FZ.add({n:2,funken:[['markt',560,118],['hof',60,200],['wald',300,140],['werkstatt',120,60],['turmtor',600,120]],title:'Funzel und die lange Nacht',teaser:'Die Sonne will einfach nicht aufgehen.',start:'markt',
  endTitle:'Guten Morgen!',endSub:'Die Sonne scheint wieder über Kleinbrunn.',
  people:{
   kasimir:['Kasimir','#f28a24','-16 -96 80 80',kasPic],

@@ -155,7 +155,7 @@ function oleTalk(){
  talk([['ole','Moin! Das Riesenrad? Steht still. Die Sicherung ist durchgebrannt, und Ersatz kommt erst nächste Woche.'],['ole','Ohne Strom dreht sich hier gar nix.']])}
 function sicherungEin(){if(f().rad)return;drop('sicherung');f().rad=1;render();sfx('step');
  talk([['ole','Eine Sicherung! Wo hast du die denn her? Die ist ja spiegelverkehrt beschriftet … Egal, passt!'],['','Klack! Das Riesenrad brummt los und dreht sich langsam im Kreis.'],['funzel','Wenn sich das Rad hier dreht … dreht sich das Spiegelrad drüben vielleicht mit!']])}
-function finale(){drop('muemmel');f().ende=1;render();save();sfx('end');
+function finale(){if(!FZ.gate())return;drop('muemmel');f().ende=1;render();save();sfx('end');
  talk([['fabulon','MÜMMEL! Mein lieber, kleiner Mümmel!'],['muemmel','*schnupper* *glücklich*'],['fabulon','Ihr habt ihn gerettet! Meine Damen und Herren – die Vorstellung findet DOCH statt!'],['','Fabulon zaubert Mümmel aus dem Hut, lässt Tauben flattern und Sterne regnen. Der ganze Jahrmarkt jubelt.'],['fabulon','Und mein Ehrengast ist eine kleine, sprechende Laterne!'],['funzel','Ich? Oh … *leuchtet rot* Danke schön! Gut gemacht, Partner!'],()=>showEnd('Ihr habt Mümmel in {min} aus der Spiegelwelt geholt – mit einer Karotte, einem Handspiegel und viel Köpfchen.')])}
 function hint(){const o=f();
  if(!o.fab)return 'Im Zauberzelt rechts ist irgendwas los. Lass uns nachsehen.';
@@ -174,7 +174,7 @@ function hint(){const o=f();
  return 'Bring Mümmel zurück zu Fabulon!'}
 
 window.ART3={jahrmarkt,fabulon,fabHead,muemmel,lotteHead,oleHead,star,wheel};
-FZ.add({n:3,title:'Funzel und der Spiegeljahrmarkt',teaser:'Ein Zauberhase steckt im Spiegel fest.',start:'jahrmarkt',
+FZ.add({n:3,funken:[['jahrmarkt',462,232],['losbude',712,262],['zelt',84,300],['zeltM',300,120],['jahrmarktM',610,80]],title:'Funzel und der Spiegeljahrmarkt',teaser:'Ein Zauberhase steckt im Spiegel fest.',start:'jahrmarkt',
  endTitle:'Hokus Pokus!',endSub:'Mümmel ist wieder da.',
  people:{
   fabulon:['Zauberer Fabulon','#b9a6ff','-48 -100 96 120',()=>fabHead(f().ende||has('muemmel'))],

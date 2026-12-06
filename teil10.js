@@ -100,7 +100,7 @@ function linsnerTalk(){const o=f();
  const fehlt=GAESTE.filter(g=>!o['inv_'+g]).length,deko_=DEKO.filter(x=>!o['d_'+x]).length;
  if(fehlt||deko_)return L(fehlt?`Noch ${fehlt} Einladung${fehlt===1?'':'en'} zu verteilen!`:`Fast fertig! Noch ${deko_} Sache${deko_===1?'':'n'} für den Festplatz.`);
  finale()}
-function finale(){const o=f();o.ende=1;
+function finale(){if(!FZ.gate())return;const o=f();o.ende=1;
  talk([['linsner','Alles bereit? Großartig! Dann hol ich jetzt das Geburtstagskind.'],['linsner','Funzel, das Polieren ist fertig! Komm, wir machen einen kleinen Spaziergang zum Marktplatz.'],['','Aus dem Schrank: „Endlich! Ich dachte schon, ich muss da drin übernachten.“'],()=>{S.scene='markt';render();sfx('end');flash('#ffd46b')},['','„ÜBERRASCHUNG!!!“'],['','Frau Mehlig, der Graf, Fabulon und Mümmel, Kasimir, Gertrud – alle sind da. Feuerwerk knallt in allen Farben über dem Marktplatz.'],()=>playNotes([0,1,2,3,3,2,1,1,0]),['kasimir','Kikeri-Ständchen! Hoch soll sie leuchten, hoch soll sie leuchten …'],['funzel','Ihr … ihr habt das alles für mich gemacht? Ich … ich glühe ja richtig vor Freude!'],['mehlig','Hundertfünfundzwanzig Jahre, Funzel! Und keinen Tag älter als ein Fünkchen.'],['graf','Auf die hellste Laterne von Kleinbrunn!'],['funzel','Partner, das ist der schönste Tag in meinen ganzen hundertfünfundzwanzig Jahren. Danke für zehn wunderbare Abenteuer. Ich hab dich lieb!'],()=>showEnd('Ihr habt Funzels Überraschungsfest in {min} vorbereitet. Danke, dass ihr alle zehn Abenteuer in Kleinbrunn mit Funzel erlebt habt!')])}
 function hint(){const o=f();
  if(!o.einl)return 'Komm mal her, ich muss dir was verraten! Sprich mit mir.';
@@ -110,7 +110,7 @@ function hint(){const o=f();
  if(d.length){const n={torte:'die Torte auf den Festtisch',girlande:'die Girlande zwischen die Häuser',ballons:'die Ballons an den Brunnen',feuerwerk:'das Feuerwerk auf die Rampe'};const h=d.filter(x=>has(x));if(h.length)return 'Auf dem Festplatz: '+h.map(x=>n[x]).join(', ')+'.';return 'Noch nicht alles für den Festplatz beisammen.'}
  return 'Alles fertig! Komm zu mir in die Werkstatt, dann hole ich Funzel.'}
 
-FZ.add({n:10,title:'Funzels Überraschungsfest',teaser:'Pssst! Funzel darf nichts merken.',start:'werkstatt',hintWho:'linsner',
+FZ.add({n:10,funken:[['baeckerei',700,80],['hof',60,200],['jahrmarkt',462,232],['turmspitze',120,140],['turmtor',210,200]],title:'Funzels Überraschungsfest',teaser:'Pssst! Funzel darf nichts merken.',start:'werkstatt',hintWho:'linsner',
  endTitle:'Alles Gute, Funzel!',endSub:'Hundertfünfundzwanzig Jahre und kein bisschen müde.',
  people:{linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(true)],mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(true)],graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(true)],gans:['Gertrud','#f7c48a','4 -150 68 68',()=>gans(0,0,false,false)],
   kasimir:['Kasimir','#f28a24','-16 -96 80 80',()=>ART.rooster(true)],berta:['Kuh Berta','#e9e2d6','-110 -60 70 70',()=>ART2.berta(false)],fabulon:['Zauberer Fabulon','#b9a6ff','-48 -100 96 120',()=>ART3.fabHead(true)],muemmel:['Mümmel','#f6b8c8','-34 -56 68 80',()=>ART3.muemmel(true)]},

@@ -96,7 +96,7 @@ function mehligTalk(){const o=f();
  talk([['funzel','Frau Mehlig, haben Sie vielleicht einen Gummiring?'],['mehlig','Einen Gummiring? Hier, von meinen Marmeladengläsern hab ich hunderte.'],['mehlig','Und nimm eine Brezel mit. Wer taucht, kriegt Hunger.']])}
 function helmBauen(){const o=f();drop('gummi');o.helm=1;give('helm');render();sfx('get');
  talk([['linsner','Ein Einmachgummi! Perfekt.'],['','Herr Linsner zieht den Ring über den Rand der Taucherglocke. Schnapp!'],['linsner','So, dicht wie ein Marmeladenglas. Ab mit euch zum Brunnen!']])}
-function finale(){const o=f();drop('quellstein');o.ende=1;render();sfx('end');flash('#7fe0ff');meter(null);
+function finale(){if(!FZ.gate())return;const o=f();drop('quellstein');o.ende=1;render();sfx('end');flash('#7fe0ff');meter(null);
  talk([['','Du legst den Quellstein in das leere Loch. Er leuchtet auf – und plötzlich sprudelt und gurgelt es von allen Seiten!'],['flossi','Blubb! Festhalten!'],['','Eine riesige Wasserblase trägt euch nach oben, durch den Schacht, bis hinauf in den Brunnen.'],()=>{S.scene='markt';render()},['geist','Plätscher-plätscher! Mein Brunnen sprudelt wieder!'],['mehlig','Wasser! Endlich kann ich wieder Teig kneten!'],['funzel','Und ich bin ein bisschen nass. Aber glücklich. Gut gemacht, Partner!'],()=>showEnd('Ihr habt den Brunnen in {min} wieder zum Sprudeln gebracht – mit einem Einmachgummi, einer Muschel und einer matschigen Brezel.')])}
 function hint(){const o=f();
  if(!o.geist)return 'Der Brunnen ist trocken. Tipp ihn mal an – vielleicht hört uns da jemand.';
@@ -107,7 +107,7 @@ function hint(){const o=f();
  if(!o.quellstein)return o.v_g?'Flossi passt durch die Spalte – aber er hat Hunger. Die Brezel von Frau Mehlig!':'Der Weg in die Grotte ist frei.';
  return 'Leg den Quellstein in die leere Quelle.'}
 
-FZ.add({n:6,title:'Funzel und der Brunnengeist',teaser:'Der Brunnen ist trocken. Tief unten wartet ein Geheimnis.',start:'markt',
+FZ.add({n:6,funken:[['see',520,80],['see',300,330],['grotte',460,96],['werkstatt',742,292],['markt',560,118]],title:'Funzel und der Brunnengeist',teaser:'Der Brunnen ist trocken. Tief unten wartet ein Geheimnis.',start:'markt',
  endTitle:'Plätscher-plätscher!',endSub:'Der Brunnen sprudelt wieder.',
  tick:dt=>{if(!WATER.includes(S.scene)||S.f.ende){if(!S.f.ende)meter(null);return}
   if(!FZ.dlgOn){S.f.luft=Math.max(0,(S.f.luft==null?100:S.f.luft)-dt/700)}

@@ -52,7 +52,7 @@ const scenes={
   hs:()=>{const o=f();const a=[
    {n:'Bäckerei Mehlig',r:[160,212,58,115],go:'baeckerei'},
    o.tuerAuf?{n:'Werkstatt Linsner',r:[608,226,58,99],go:'werkstatt'}:{n:'Zugefrorene Tür',r:[604,222,66,108],act:()=>{o.eis=1;F('Die Werkstatttür ist komplett zugefroren! Da kommt keiner rein und keiner raus.')},use:{flasche:()=>{o.tuerAuf=1;drop('flasche');render();sfx('color');talk([['','Du drückst die heiße Wärmflasche gegen das Eis. Es zischt, tropft … und die Tür ist frei!'],['linsner','Na endlich! Ich dachte schon, ich muss hier überwintern.']])}}},
-   {n:'Weihnachtsbaum',r:[220,40,140,300],act:()=>{if(o.licht)return F('Der schönste Baum, den Kleinbrunn je hatte!');if(o.sternOben)return F('Der Stern sitzt. Aber die Lichterkette ist dunkel – da fehlt Strom.');F('Ein riesiger Tannenbaum für den Wintermarkt. Aber ganz oben fehlt der Stern, und die Lichterkette ist dunkel.')},
+   {n:'Weihnachtsbaum',r:[220,40,140,300],act:()=>{if(o.licht)return F('Der schönste Baum, den Kleinbrunn je hatte!');if(o.sternOben&&o.strom)return finale();if(o.sternOben)return F('Der Stern sitzt. Aber die Lichterkette ist dunkel – da fehlt Strom.');F('Ein riesiger Tannenbaum für den Wintermarkt. Aber ganz oben fehlt der Stern, und die Lichterkette ist dunkel.')},
     use:{stern:()=>{o.zuHoch=1;F('Viel zu hoch! Da komm ich nie im Leben hin. Wir brauchen was Langes.')},sternstab:sternRauf}},
    {n:'Stromkasten',r:[674,294,48,56],act:()=>F(o.strom?'Der Stecker steckt. Strom ist da!':'Ein Stromkasten mit einer Steckdose. Fehlt nur noch was zum Einstecken.'),use:{stecker:steckerRein}},
    {n:'Brunnen',r:[312,300,176,92],act:()=>F('Der Brunnen ist zugefroren. Die Tauben schlittern drauf herum.')},
@@ -103,7 +103,7 @@ function grabStern(){const o=f();o.stern=1;give('stern');render();talk([['','Sch
 function sternRauf(){const o=f();drop('sternstab');o.sternOben=1;render();sfx('get');
  if(o.strom)return finale();talk([['','Funzel balanciert den Stern auf dem Laternenstab bis ganz nach oben. Klick – er sitzt!'],['funzel','Aber die Lichterkette ist noch dunkel. Die braucht Strom!']])}
 function steckerRein(){const o=f();drop('stecker');o.strom=1;render();sfx('step');if(o.sternOben)return finale();talk([['','Klick! Der Stecker sitzt in der Steckdose.'],['funzel','Strom ist da. Fehlt nur noch der Stern ganz oben auf dem Baum.']])}
-function finale(){const o=f();o.licht=1;render();save();sfx('end');flash('#fff3a0');
+function finale(){if(!FZ.gate())return;const o=f();o.licht=1;render();save();sfx('end');flash('#fff3a0');
  talk([['','Die Lichterkette flackert … und dann strahlt der ganze Baum in allen Farben!'],['mehlig','Ohhh! Der Wintermarkt ist eröffnet! Lebkuchen für alle!'],['linsner','Und Kinderpunsch! Und warme Maroni!'],['paul','Und Rodeln!'],['funzel','Und ein strahlender Stern – fast so hell wie ich. Frohe Weihnachten, Partner!'],()=>showEnd('Ihr habt den Wintermarkt in {min} gerettet – mit Schaufel, Wärmflasche und einem Meisterwurf von Paul.')])}
 function mehligTalk(){const o=f();
  if(o.licht)return talk([['mehlig','Frohe Weihnachten, Kindchen!']]);
@@ -126,7 +126,7 @@ function hint(){const o=f();
  return 'Fast geschafft!'}
 
 window.ART5={paul,snowman,drift};
-FZ.add({n:5,title:'Funzel und der Wintermarkt',teaser:'Der Sturm hat den Weihnachtsstern weggeweht.',start:'markt',
+FZ.add({n:5,funken:[['markt',470,120],['huegel',100,330],['huegel',722,140],['baeckerei',700,80],['werkstatt',300,384]],title:'Funzel und der Wintermarkt',teaser:'Der Sturm hat den Weihnachtsstern weggeweht.',start:'markt',
  endTitle:'Frohe Weihnachten!',endSub:'Der Wintermarkt ist eröffnet.',
  people:{paul:['Paul','#ff8a8d','-30 -150 60 60',()=>paul(0,0,f().nase)],linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(true)],mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(true)]},
  items:{

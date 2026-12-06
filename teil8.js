@@ -72,7 +72,7 @@ function spielen(){const o=f();
  const desc=known.map(p=>`${WHO[p]}: ${noteNames(PART[p])}`).join(' · ');
  if(!o.glocke)return talk([['funzel','Die gelbe Glocke fehlt! Ohne sie fehlt der Ton E.']].concat(known.length?[]:[]).concat([()=>melody({title:'Glockenspiel',hint:'Die gelbe E-Glocke fehlt noch. Ausprobieren kannst du es trotzdem.',disabled:[2],target:null})]));
  if(known.length<3)return talk([['graf','Wir kennen erst '+(known.length?known.length+' von 3 Teilen':'keinen Teil')+' des Liedes. Fragt in Kleinbrunn herum!'],()=>melody({title:'Glockenspiel',hint:known.length?'Bisher bekannt – '+desc:'Probier ruhig ein bisschen.',target:null})]);
- melody({title:'Das Kleinbrunner Lied',hint:'Erst gebacken, dann gekräht, dann geschnattert! '+desc,target:[...PART.A,...PART.B,...PART.C],ok:finale})}
+ if(!FZ.gate())return;melody({title:'Das Kleinbrunner Lied',hint:'Erst gebacken, dann gekräht, dann geschnattert! '+desc,target:[...PART.A,...PART.B,...PART.C],ok:finale})}
 function finale(){const o=f();o.ende=1;render();save();flash('#ffe9a0');
  talk([['','Die Glocken klingen hell über ganz Kleinbrunn: C D E – G G E – D D C.'],()=>playNotes([...PART.A,...PART.B,...PART.C]),['graf','Bravo! BRAVO! Genau so klingt es!'],['','Unten auf dem Marktplatz singen alle mit: Frau Mehlig, Herr Linsner, Kasimir – und Gertrud schnattert die letzten drei Töne extra laut.'],['funzel','Das war das schönste Konzert, das ich je gehört hab. Gut gemacht, Partner!'],()=>showEnd('Ihr habt das Kleinbrunner Lied in {min} wiedergefunden und vom Turm gespielt.')])}
 function hint(){const o=f();
@@ -84,7 +84,7 @@ function hint(){const o=f();
  if(!o.glocke)return has('glocke')?'Häng die gelbe Glocke ins Glockenspiel oben im Turm.':'Frag Gertrud nach der gelben Glocke.';
  return 'Spiel das ganze Lied am Glockenspiel: '+['A','B','C'].map(p=>noteNames(PART[p])).join(' – ')}
 
-FZ.add({n:8,title:'Funzel und das Glockenspiel',teaser:'Das Kleinbrunner Lied ist verloren gegangen.',start:'markt',
+FZ.add({n:8,funken:[['markt',600,110],['baeckerei',700,80],['hof',60,200],['turmtor',210,200],['turmspitze',120,140]],title:'Funzel und das Glockenspiel',teaser:'Das Kleinbrunner Lied ist verloren gegangen.',start:'markt',
  endTitle:'Ding-ding-dong!',endSub:'Das Kleinbrunner Lied erklingt wieder.',
  people:{mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(true)],graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(true)],gans:['Gertrud','#f7c48a','4 -150 68 68',()=>gans(0,0,false,false)],
   kasimir:['Kasimir','#f28a24','-16 -96 80 80',()=>ART.rooster(true)],berta:['Kuh Berta','#e9e2d6','-110 -60 70 70',()=>ART2.berta(false)],huhn:['Die Hühner','#f5deb3','-24 -26 48 48',()=>ART2.hen(0,0)]},

@@ -85,7 +85,7 @@ function grafTalk(){const o=f();
 function check(){const o=f();if(['decke','kuerbis','drachen'].every(x=>o[x])&&!o.upgrade)setTimeout(()=>talk([['funzel','Alle drei Wetterwünsche erfüllt! Lass uns dem Grafen Bescheid sagen.']]),50)}
 function wetterKlick(){const o=f();const L=ORDER();const i=L.indexOf(o.wetter);o.wetter=L[(i+1)%L.length];sfx('magic');render();
  if(o.wetter==='bogen')return finale();const sc=FZ.C.scenes[S.scene];if(sc.onWetter)sc.onWetter(o.wetter)}
-function finale(){const o=f();o.ende=1;S.scene='markt';render();save();sfx('end');
+function finale(){const o=f();if(!FZ.gate()){o.wetter='sonne';render();return}o.ende=1;S.scene='markt';render();save();sfx('end');
  talk([['','Die Sonne scheint, ein feiner Regen fällt – und über ganz Kleinbrunn spannt sich ein riesiger Regenbogen.'],['mehlig','Ohhh! Ein Regenbogen zum Erntefest!'],['paul','Mein Drachen fliegt mitten durch!'],['graf','Rot, Orange, Gelb, Grün, Blau, Lila – und keinmal geniest. Diese Brille ist Gold wert!'],['funzel','Das schönste Wetter von allen: Sonne, Regen und gute Laune gleichzeitig. Gut gemacht, Partner!'],()=>showEnd('Ihr habt in {min} das Wetter für ganz Kleinbrunn gemacht – und zum Schluss einen Regenbogen gezaubert.')])}
 function hint(){const o=f();
  if(!o.graf)return 'Graf Grauschleier hat oben im Turm eine neue Erfindung.';
@@ -96,7 +96,7 @@ function hint(){const o=f();
  if(!o.upgrade)return 'Alle drei Wünsche erfüllt! Erzähl es dem Grafen.';
  return 'Schalte das Wetter auf Regenbogen!'}
 
-FZ.add({n:9,title:'Funzel und die Wettermaschine',teaser:'Sonne, Regen oder Wind? Jeder will was anderes.',start:'markt',
+FZ.add({n:9,funken:[['wiese',700,330],['hof',60,200],['markt',470,120],['turmspitze',120,140],['baeckerei',700,80]],title:'Funzel und die Wettermaschine',teaser:'Sonne, Regen oder Wind? Jeder will was anderes.',start:'markt',
  endTitle:'Ein Regenbogen!',endSub:'Das Erntefest kann kommen.',
  init:()=>{if(!S.f.wetter)S.f.wetter='grau';render()},
  extra:{show:()=>!!f().fern&&!f().ende,label:()=>'Wetter: '+NAME[f().wetter||'grau'],click:wetterKlick,icon:'<circle cx="8" cy="9" r="4" fill="currentColor"/><path d="M8 20h9a4 4 0 0 0 0-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 8 20Z" fill="none" stroke="currentColor" stroke-width="2"/>'},

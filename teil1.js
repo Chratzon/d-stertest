@@ -133,7 +133,7 @@ function gansTalk(){
 function gansFuettern(){if(f().gansSchlaeft)return F('Lass sie schlafen.');
  drop('brezel');f().gansSchlaeft=1;render();
  talk([['gans','SCHNATTER?!'],['','Gertrud schnappt sich die Brezel und mampft sie in drei Happen weg.'],['funzel','Sie sagt: „Das Beste, was ich je gegessen habe!“ … Und jetzt ist sie pappsatt.'],['','Gertrud kuschelt sich ins Gras und schläft ein. Der Schlüssel an ihrem Band baumelt frei.']])}
-function ende(){drop('rosa');f().ende=1;render();save();sfx('end');
+function ende(){if(!FZ.gate())return;drop('rosa');f().ende=1;render();save();sfx('end');
  talk([['','Der Graf setzt sich die rosarote Brille auf die lange Nase.'],['graf','Was … was ist das? Alles ist so … sanft. Kein Kitzeln. Kein Niesen!'],['graf','Und die Farben … das Rot der Dächer, das Blau des Himmels … die sind ja WUNDERSCHÖN!'],['graf','All die Jahre hab ich mich vor der Farbe versteckt. Kleinbrunn, verzeih mir!'],['graf','Ich spendiere ein Fest! Mit Musik, Fahnen und bunten Brezeln für alle!'],['funzel','Manchmal braucht man eben nur den richtigen Blick auf die Dinge. Gut gemacht, Partner!'],()=>showEnd('Ihr habt alle Farben in {min} zurückgeholt – und ganz nebenbei einen Grafen von seinem Schnupfen befreit.')])}
 function hint(){const c=S.col,F_=f();
  if(!F_.linsnerSieht){
@@ -157,7 +157,7 @@ function hint(){const c=S.col,F_=f();
  if(!F_.ende)return 'Bring dem Grafen die rosarote Brille!';
  return 'Wir haben es geschafft, Partner!'}
 
-FZ.add({n:1,title:'Funzel und der Farbdieb',teaser:'Kleinbrunn ist über Nacht grau geworden.',start:'markt',col:{r:false,y:false,b:false},
+FZ.add({n:1,funken:[['markt',150,108],['werkstatt',740,300],['baeckerei',620,36],['turmtor',210,200],['maschinenraum',180,412]],title:'Funzel und der Farbdieb',teaser:'Kleinbrunn ist über Nacht grau geworden.',start:'markt',col:{r:false,y:false,b:false},
  endSub:'Kleinbrunn ist wieder bunt.',
  people:{mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(f().ofenAn)],linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(f().linsnerSieht)],gans:['Gertrud','#f7c48a','4 -150 68 68',()=>gans(0,0,false,!f().schluessel)],graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(f().ende)]},
  items:{holz:{n:'Holzscheite',ic:IC.holz},magnet:{n:'Magnet',ic:IC.magnet},schnur:{n:'Schnur',ic:IC.schnur},angel:{n:'Magnetangel',ic:IC.angel},brille:{n:'Linsners Brille',ic:IC.brille},oel:{n:'Ölkännchen',ic:IC.oel},brezel:{n:'Frische Brezel',ic:IC.brezel},kurbel:{n:'Kurbel',ic:IC.kurbel},schluessel:{n:'Großer Schlüssel',ic:IC.schluessel},scherbe:{n:'Rote Glasscherbe',ic:IC.scherbe},rosa:{n:'Rosarote Brille',ic:IC.rosa}},

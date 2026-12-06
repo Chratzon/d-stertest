@@ -110,16 +110,19 @@ $('dlgw').addEventListener('click',()=>{sfx('click');next()});
 
 /* ---------- Darstellung & Eingabe ---------- */
 const svg=$('scene');let curHS=[];
-function render(){const sc=C.scenes[S.scene];curHS=sc.hs();const mir=sc.mode==='mirror';let h='',ar='';
+function render(){const sc=C.scenes[S.scene];curHS=sc.hs();const mir=sc.mode==='mirror';let h='',ar='',fk='';
+ if(need()>0&&!S.f.ende&&C.funken)C.funken.forEach(([sn,x,y],i)=>{if(sn!==S.scene||(S.f.fk||[]).includes(i))return;const op=S.d>=3?.6:1,sc_=S.d>=3?.75:1;fk+=`<g transform="translate(${x} ${y}) scale(${sc_})" opacity="${op}" pointer-events="none"><circle r="16" fill="#fff3a0" opacity=".35" class="glit"/><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#fff6c8" stroke="#c99a1c" stroke-width="1.5"/></g>`;curHS.push({n:'Funke',c:[x,y,22],act:()=>funke(i)})});
  curHS.forEach((x,i)=>{let r=x.r,c=x.c,a=x.arrow;
   if(mir){if(r)r=[800-r[0]-r[2],r[1],r[2],r[3]];if(c)c=[800-c[0],c[1],c[2]];if(a)a=[800-a[0],a[1],{l:'r',r:'l'}[a[2]]||a[2]]}
   h+=c?`<circle class="hs" data-i="${i}" cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`:`<rect class="hs" data-i="${i}" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="12"/>`;if(a)ar+=arrow(...a)});
- let body=sc.draw();if(mir)body=`<g transform="translate(800 0) scale(-1 1)">${body}</g>`;
+ let body=sc.draw();if(mir){body=`<g transform="translate(800 0) scale(-1 1)">${body}</g>`;fk=`<g transform="translate(800 0) scale(-1 1)">${fk}</g>`}
  if(sc.lights){const a=sc.darkness?sc.darkness():.8;if(a>0)body+=darkLayer(sc.lights(),a)}
+ body+=fk;
  svg.innerHTML=body+ar+`<g>${h}</g>`;
  svg.setAttribute('class',sc.mode==='mirror'?'mirror':sc.mode==='past'?'past':'');
  renderInv()}
 function renderInv(){const n=Math.max(6,S.inv.length);let h='';for(let i=0;i<n;i++){const id=S.inv[i];const it=id&&C.items[id];h+=it?`<button class="slot${S.sel===id?' sel':''}${fresh===id?' new':''}" data-it="${id}" aria-label="${it.n}" title="${it.n}"><svg viewBox="0 0 64 64">${it.ic()}</svg></button>`:'<div class="slot empty"></div>'}$('inv').innerHTML=h;fresh=null;showLbl();
+ {const D=dif(),bs=$('bShow');bs.classList.toggle('hide',D.shows===0);bs.querySelector('span').textContent=D.shows<99?`Zeigen ${Math.max(0,D.shows-(S.shows||0))}`:'Zeigen'}
  const ex=C.extra,b=$('bExtra');if(ex&&ex.show()){b.classList.remove('hide');b.querySelector('span').textContent=ex.label();b.querySelector('svg').innerHTML=ex.icon}else b.classList.add('hide')}
 let hov=null;
 function showLbl(){const l=$('lbl');if(S.sel&&C.items[S.sel]){l.innerHTML=`Benutze <b>${C.items[S.sel].n}</b> mit ${hov?`<b>${hov}</b>`:'…'}`;l.classList.add('on')}else if(hov){l.textContent=hov;l.classList.add('on')}else l.classList.remove('on')}
@@ -151,7 +154,7 @@ let AC=null,muted=false;try{muted=localStorage.getItem('funzel-mute')==='1'}catc
 function sndIcon(){$('sndw').style.opacity=muted?.15:1}
 function sfx(t){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const N={get:[660,990],color:[523,659,784,1047],bad:[260,196],click:[620],step:[392,494],end:[523,659,784,1047,1319,1568],magic:[880,1175,1568,1175,1760],crow:[700,900,1100,900,1300]}[t]||[440];N.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t==='bad'?'square':t==='crow'?'sawtooth':'triangle';o.frequency.value=f;const t0=AC.currentTime+i*(t==='crow'?.12:.09),v=t==='click'?.035:t==='crow'?.05:.09;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+(t==='click'?.08:.3));o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.35)})}catch(e){}}
 $('bSnd').onclick=()=>{muted=!muted;try{localStorage.setItem('funzel-mute',muted?'1':'0')}catch(e){}sndIcon();sfx('click')};
-$('bShow').onclick=()=>{svg.classList.add('showhs');setTimeout(()=>svg.classList.remove('showhs'),1600)};
+$('bShow').onclick=()=>{if(dlgOn)return;const D=dif();if((S.shows||0)>=D.shows)return talk([[C.hintWho||'funzel','Das Zeigen ist für dieses Abenteuer aufgebraucht. Jetzt heißt es: genau hinschauen!']]);S.shows=(S.shows||0)+1;save();renderInv();svg.classList.add('showhs');setTimeout(()=>svg.classList.remove('showhs'),1600)};
 $('bMenu').onclick=()=>{if(dlgOn)return;save();showTitle()};
 $('bExtra').onclick=()=>{if(dlgOn||!C.extra)return;C.extra.click()};
 
@@ -161,49 +164,64 @@ function fadeDark(ms=3000){const r=svg.querySelector('.dkr');if(r){r.style.trans
 
 /* ---------- Speichern ---------- */
 const key=n=>'funzel-v2-teil'+n;
-function save(){if(!C)return;try{localStorage.setItem(key(C.n),JSON.stringify({scene:S.scene,inv:S.inv,f:S.f,col:S.col,ms:S.ms,p:S.p,hints:S.hints}))}catch(e){}}
+function save(){if(!C)return;try{localStorage.setItem(key(C.n),JSON.stringify({scene:S.scene,inv:S.inv,f:S.f,col:S.col,ms:S.ms,p:S.p,hints:S.hints,d:S.d||1,shows:S.shows||0}))}catch(e){}}
 function load(n){try{let d=JSON.parse(localStorage.getItem(key(n))||'null');if(!d&&n===1)d=JSON.parse(localStorage.getItem('funzel-farbdieb-v1')||'null');if(d&&d.scene&&CH[n].scenes[d.scene]){if(d.ms==null)d.ms=(d.t||0)*1000;return d}}catch(e){}return null}
 function clear(n){try{localStorage.removeItem(key(n));if(n===1)localStorage.removeItem('funzel-farbdieb-v1')}catch(e){}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Schwierigkeit & Funken ---------- */
+const DIFF={1:{n:'Leicht',funken:0,shows:99,hints:99,pen:0},2:{n:'Mittel',funken:3,shows:3,hints:99,pen:30000},3:{n:'Schwer',funken:5,shows:0,hints:3,pen:30000}};
+const dif=()=>DIFF[S.d||1];
+const need=()=>C&&C.funken?Math.min(dif().funken,C.funken.length):0;
+const haveF=()=>(S.f.fk||[]).length;
+function funke(i){S.f.fk=S.f.fk||[];if(S.f.fk.includes(i))return;S.f.fk.push(i);sfx('magic');flash('#fff3a0');render();save();drawTimer();
+ const n=need(),h=haveF();talk([[C.hintWho||'funzel',h>=n?`Ein Funke! Jetzt hab ich alle ${n} zusammen. Ich fühl mich ganz hell!`:h>n?'Noch ein Funke! Mehr Licht schadet nie.':`Ein Funke! Noch ${n-h} ${n-h===1?'fehlt':'fehlen'} mir.`]])}
+function gate(){const n=need(),h=haveF();if(h>=n)return true;S.f.gateSeen=1;save();talk([[C.hintWho||'funzel',`Moment noch! Für das große Finale brauche ich genug Licht – mir fehlen noch ${n-h} Funke${n-h===1?'':'n'}. Sie glitzern irgendwo in diesem Abenteuer. Schau genau hin!`]]);return false}
 
 /* ---------- Zeit, Spieler, Bestenliste ---------- */
 let ticking=null,armed=null,last=0;
 const fmt=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const paused=()=>document.visibilityState!=='visible'||S.f.ende||!$('title').classList.contains('hide')||!$('who').classList.contains('hide')||!$('board').classList.contains('hide');
 function startClock(){clearInterval(ticking);last=performance.now();drawTimer();ticking=setInterval(()=>{const now=performance.now(),d=Math.min(now-last,1000);last=now;if(paused())return;S.ms+=d;drawTimer();if(C&&C.tick)C.tick(d)},250)}
-function drawTimer(){$('timer').textContent=`${S.p?S.p+' · ':''}${fmt(S.ms)}`;$('timer').classList.toggle('hide',!C||!!S.f.ende)}
+function drawTimer(){const n=need();$('timer').textContent=`${S.p?S.p+' · ':''}${dif().n} · ${fmt(S.ms)}${n?` · ✦ ${Math.min(haveF(),n)}/${n}`:''}`;$('timer').classList.toggle('hide',!C||!!S.f.ende)}
 const PKEY='funzel-spieler',BKEY='funzel-bestenliste';
 function players(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return []}}
 function setPlayers(L){try{localStorage.setItem(PKEY,JSON.stringify(L.slice(0,10)))}catch(e){}}
 function board(){try{return JSON.parse(localStorage.getItem(BKEY)||'{}')}catch(e){return {}}}
 function setBoard(b){try{localStorage.setItem(BKEY,JSON.stringify(b))}catch(e){}}
 let whoCb=null;
-function askPlayer(cb){whoCb=cb;const L=players();$('chips').innerHTML=L.map(n=>`<span class="chip"><button class="cn" data-p="${esc(n)}">${esc(n)}</button><button class="cx" data-x="${esc(n)}" aria-label="${esc(n)} entfernen">×</button></span>`).join('');
+function askPlayer(cb){whoCb=cb;const L=players();drawDiff();$('chips').innerHTML=L.map(n=>`<span class="chip"><button class="cn" data-p="${esc(n)}">${esc(n)}</button><button class="cx" data-x="${esc(n)}" aria-label="${esc(n)} entfernen">×</button></span>`).join('');
  $('whoname').value='';$('who').classList.remove('hide');$('wholamp').innerHTML=funzelSVG({happy:true,dim:false});if(!L.length)setTimeout(()=>$('whoname').focus(),50)}
+let chosenD=1;try{chosenD=+localStorage.getItem('funzel-stufe')||1}catch(e){}
+function drawDiff(){$('diffsel').innerHTML=[1,2,3].map(d=>`<button type="button" class="seg${d===chosenD?' on':''}" data-d="${d}" aria-pressed="${d===chosenD}"><b>${DIFF[d].n}</b><small>${['Viele Tipps, keine Funken','3 Funken suchen, Tipps kosten Zeit','5 Funken, nur 3 Tipps'][d-1]}</small></button>`).join('')}
+$('diffsel').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sfx('click');chosenD=+b.dataset.d;try{localStorage.setItem('funzel-stufe',chosenD)}catch(x){}drawDiff()});
 function pickPlayer(n){n=n.trim().slice(0,16);if(!n){$('whoname').focus();$('whobox').classList.remove('shake');void $('whobox').offsetWidth;$('whobox').classList.add('shake');return}
- setPlayers([n,...players().filter(x=>x.toLowerCase()!==n.toLowerCase())]);$('who').classList.add('hide');const cb=whoCb;whoCb=null;if(cb)cb(n)}
+ setPlayers([n,...players().filter(x=>x.toLowerCase()!==n.toLowerCase())]);$('who').classList.add('hide');const cb=whoCb;whoCb=null;if(cb)cb(n,chosenD)}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.x!=null){setPlayers(players().filter(x=>x!==b.dataset.x));b.parentNode.remove();return}pickPlayer(b.dataset.p)});
 $('whoform').addEventListener('submit',e=>{e.preventDefault();sfx('click');pickPlayer($('whoname').value)});
 $('whoBack').onclick=()=>{$('who').classList.add('hide');whoCb=null;if(!C||!$('title').classList.contains('hide'))return;showTitle()};
-let boardTab=1;
-function showBoard(n){boardTab=n||boardTab;const b=board(),L=Object.keys(CH).map(Number).sort((a,b)=>a-b);
+let boardTab=1,boardD=1;
+const bkey=(n,d)=>`${n}-${d}`;
+function entries(b,n,d){return (b[bkey(n,d)]||[]).concat(d===1&&b[n]?b[n]:[]).sort((x,y)=>x.ms-y.ms)}
+function showBoard(n,d){boardTab=n||boardTab;if(d)boardD=d;const b=board(),L=Object.keys(CH).map(Number).sort((a,b)=>a-b);
  $('btabs').innerHTML=L.map(i=>`<button class="tab${i===boardTab?' on':''}" data-t="${i}">${i}</button>`).join('');
- const E=b[boardTab]||[];$('btitle').textContent=`Teil ${boardTab}: ${CH[boardTab].title}`;
+ $('bdiffs').innerHTML=[1,2,3].map(x=>`<button class="seg sm${x===boardD?' on':''}" data-bd="${x}">${DIFF[x].n}</button>`).join('');const E=entries(b,boardTab,boardD);$('btitle').textContent=`Teil ${boardTab}: ${CH[boardTab].title}`;
  $('blist').innerHTML=E.length?E.slice(0,10).map((e,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i+1}</span><span class="nm">${esc(e.p||'?')}</span><span class="tm">${fmt(e.ms)}</span><span class="ht">${e.h?e.h+(e.h===1?' Tipp':' Tipps'):'ohne Tipp'}</span></li>`).join(''):'<li class="empty">Noch keine Zeiten. Wer schafft den ersten Eintrag?</li>';
  $('bclear').classList.toggle('hide',!E.length);$('bclear').textContent='Liste leeren';$('bclear').dataset.arm='';
  $('board').classList.remove('hide')}
 $('btabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx('click');showBoard(+b.dataset.t)}});
-$('bclear').onclick=()=>{const b=$('bclear');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich leeren?';return}const B=board();delete B[boardTab];setBoard(B);showBoard()};
+$('bclear').onclick=()=>{const b=$('bclear');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich leeren?';return}const B=board();delete B[bkey(boardTab,boardD)];if(boardD===1)delete B[boardTab];setBoard(B);showBoard()};
+$('bdiffs').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(b){sfx('click');showBoard(boardTab,+b.dataset.bd)}});
 $('bBoardClose').onclick=()=>{$('board').classList.add('hide')};
 $('bBoard').onclick=()=>{sfx('click');showBoard(1)};
-$('bEndBoard').onclick=()=>{sfx('click');showBoard(C.n)};
+$('bEndBoard').onclick=()=>{sfx('click');showBoard(C.n,S.d||1)};
 
 /* ---------- Titel & Kapitelauswahl ---------- */
 function showTitle(){clearInterval(ticking);applyColors(ALL);$('timer').classList.add('hide');$('meter').classList.add('hide');
  $('tsvg').innerHTML=CH[1]&&CH[1].scenes.markt?CH[1].scenes.markt.draw():'';$('tlamp').innerHTML=funzelSVG({happy:true,dim:false});
  const L=Object.keys(CH).map(Number).sort((a,b)=>a-b),B=board();
- $('chlist').innerHTML=L.map(n=>{const c=CH[n],sv=load(n);const st=sv?(sv.f&&sv.f.ende?'done':'run'):'new';const best=(B[n]||[])[0];
-  return `<div class="chrow ${st}"><button class="ch" data-n="${n}"><span class="num">${n}</span><span class="cht"><b>${c.title}</b><small>${st==='run'?`Weiterspielen${sv.p?' mit '+esc(sv.p):''} · ${fmt(sv.ms||0)}`:st==='done'?'Geschafft ✓ – nochmal spielen':c.teaser}</small>${best?`<small class="best">Bestzeit ${fmt(best.ms)} · ${esc(best.p)}</small>`:''}</span></button>${st==='run'?`<button class="rs" data-r="${n}" aria-label="Teil ${n} neu beginnen" title="Neu beginnen">↺</button>`:''}</div>`}).join('');
+ $('chlist').innerHTML=L.map(n=>{const c=CH[n],sv=load(n);const st=sv?(sv.f&&sv.f.ende?'done':'run'):'new';const bs=[1,2,3].map(d=>entries(B,n,d)[0]);const best=bs.some(Boolean);
+  return `<div class="chrow ${st}"><button class="ch" data-n="${n}"><span class="num">${n}</span><span class="cht"><b>${c.title}</b><small>${st==='run'?`Weiterspielen${sv.p?' mit '+esc(sv.p):''} · ${DIFF[sv.d||1].n} · ${fmt(sv.ms||0)}`:st==='done'?'Geschafft ✓ – nochmal spielen':c.teaser}</small>${best?`<small class="best">Bestzeiten: ${bs.map((e,i)=>`${DIFF[i+1].n[0]} ${e?fmt(e.ms):'–'}`).join(' · ')}</small>`:''}</span></button>${st==='run'?`<button class="rs" data-r="${n}" aria-label="Teil ${n} neu beginnen" title="Neu beginnen">↺</button>`:''}</div>`}).join('');
  $('title').classList.remove('hide')}
 $('chlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');
  if(b.dataset.r){const n=+b.dataset.r;if(armed!==n){armed=n;b.textContent='Neu?';b.classList.add('arm');return}armed=null;return startChapter(n,true)}
@@ -211,16 +229,16 @@ $('chlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 function startChapter(n,fresh){
  const run=()=>{Q=[];dlgOn=false;$('dlgw').classList.add('hide');applyColors();$('title').classList.add('hide');$('end').classList.add('hide');$('meter').classList.add('hide');
   render();save();startClock();sfx('step');if(C.init)C.init(fresh);if(fresh)talk(C.intro.slice());else talk([[C.hintWho||'funzel',C.hint()]])};
- if(fresh)return askPlayer(p=>{C=CH[n];S.ch=n;clear(n);Object.assign(S,{scene:C.start,inv:[],f:{},col:{...(C.col||ALL)},sel:null,ms:0,hints:0,p});run()});
- C=CH[n];S.ch=n;Object.assign(S,{p:'',ms:0,hints:0},load(n),{sel:null});if(!S.col)S.col={...ALL};
+ if(fresh)return askPlayer((p,d)=>{C=CH[n];S.ch=n;clear(n);Object.assign(S,{scene:C.start,inv:[],f:{},col:{...(C.col||ALL)},sel:null,ms:0,hints:0,shows:0,p,d:d||1});run()});
+ C=CH[n];S.ch=n;Object.assign(S,{p:'',ms:0,hints:0,shows:0,d:1},load(n),{sel:null});if(!S.col)S.col={...ALL};
  if(!S.p)return askPlayer(p=>{S.p=p;run()});run()}
 function showEnd(text){clearInterval(ticking);
- let rank=-1;const b=board();const E=b[C.n]||[];
- if(!S.f.scored){S.f.scored=1;const e={p:S.p||'?',ms:Math.round(S.ms),h:S.hints||0,d:Date.now()};E.push(e);E.sort((a,b)=>a.ms-b.ms);b[C.n]=E.slice(0,30);setBoard(b);rank=E.indexOf(e)}
+ let rank=-1;const b=board();const K=bkey(C.n,S.d||1);const E=entries(b,C.n,S.d||1);
+ if(!S.f.scored){S.f.scored=1;const e={p:S.p||'?',ms:Math.round(S.ms),h:S.hints||0,d:Date.now()};E.push(e);E.sort((a,b)=>a.ms-b.ms);b[K]=E.slice(0,30);if((S.d||1)===1)delete b[C.n];setBoard(b);rank=E.indexOf(e)}
  S.f.ende=1;save();drawTimer();$('meter').classList.add('hide');
  $('etitle').textContent=C.endTitle||'Geschafft!';$('esub').textContent=C.endSub||'';
  $('etime').textContent=text.replace('{min}',`${fmt(S.ms)} Minuten`);$('elamp').innerHTML=funzelSVG({happy:true,dim:false});
- $('erank').innerHTML=rank<0?'':`<b>${esc(S.p)}</b>: ${fmt(S.ms)} · ${S.hints?S.hints+(S.hints===1?' Tipp':' Tipps'):'ohne Tipp'}<br>${rank===0?(E.length>1?'Neue Bestzeit! Platz 1 in der Bestenliste.':'Erster Eintrag in der Bestenliste!'):`Platz ${rank+1} von ${E.length} in der Bestenliste.`}`;
+ $('erank').innerHTML=rank<0?'':`<b>${esc(S.p)}</b> · ${dif().n}: ${fmt(S.ms)} · ${S.hints?S.hints+(S.hints===1?' Tipp':' Tipps'):'ohne Tipp'}<br>${rank===0?(E.length>1?`Neue Bestzeit auf ${dif().n}! Platz 1.`:`Erster Eintrag in der Bestenliste (${dif().n})!`):`Platz ${rank+1} von ${E.length} in der Bestenliste.`}`;
  const nx=CH[C.n+1];$('bNext').classList.toggle('hide',!nx);if(nx)$('bNext').textContent=`Weiter mit Teil ${nx.n}`;
  const e=$('end'),cw=$('confw');cw.innerHTML='';const CC=['#e23b3f','#ffd23f','#3a7bd5','#4caf50','#f28a24','#8e5bbf','#ff9cc2'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${CC[i%7]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s`;cw.appendChild(c)}
  e.classList.remove('hide')}
@@ -245,11 +263,15 @@ $('bells').addEventListener('click',e=>{const b=e.target.closest('.bell');if(!b|
 $('melListen').onclick=()=>{if(!melBusy&&melCfg&&melCfg.listen)playNotes(melCfg.listen)};
 $('melClose').onclick=()=>{$('mel').classList.add('hide');const cb=melCfg&&melCfg.cancel;melCfg=null;if(cb)cb()};
 
-$('bHint').onclick=()=>{if(dlgOn)return;sfx('click');S.hints=(S.hints||0)+1;save();talk([[C.hintWho||'funzel',C.hint()]])};
+$('bHint').onclick=()=>{if(dlgOn)return;sfx('click');const D=dif(),w=C.hintWho||'funzel';
+ if((S.hints||0)>=D.hints)return talk([[w,'Für dieses Abenteuer hab ich keine Tipps mehr übrig. Du schaffst das auch so!']]);
+ S.hints=(S.hints||0)+1;if(D.pen){S.ms+=D.pen;drawTimer()}save();
+ let t=C.hint();if(need()>haveF()&&(S.f.gateSeen||Math.random()<.3))t+=` Und denk an die Funken: Mir fehlen noch ${need()-haveF()}.`;
+ const left=D.hints<99?D.hints-S.hints:null;talk([[w,t+(D.pen?` (+30 Sekunden${left!=null?`, noch ${left} Tipp${left===1?'':'s'}`:''})`:'')]])};
 
 function boot(){sndIcon();showTitle();if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}}
 
-return {S,PAL,add,boot,applyColors,allCol,render,renderInv,go,give,drop,has,talk,F,N,save,sfx,flash,fadeDark,lock,showEnd,meter,melody,playNotes,tone,NOTE,esc,
+return {S,PAL,add,boot,gate,dif,need,applyColors,allCol,render,renderInv,go,give,drop,has,talk,F,N,save,sfx,flash,fadeDark,lock,showEnd,meter,melody,playNotes,tone,NOTE,esc,
  get dlgOn(){return dlgOn},
  k,kn,ln,tl,thick,txt,OL,brezel,pigeon,gear,cloud,tree,bush,stars,arrow,fog,funzelSVG,mehHead,linsHead,grafHead,nightcap,gans,IC,
  get C(){return C},get svg(){return svg},CH};

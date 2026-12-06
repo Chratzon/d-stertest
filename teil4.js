@@ -97,7 +97,7 @@ function amalieTalk(){
  if(f().amalie)return talk([['amalie','Für den Funken brauche ich einen Sternenstein. Einer soll tief unten im alten Ziehbrunnen liegen – aber das Seil ist gerissen.']]);
  f().amalie=1;
  talk([['amalie','Oh! Besuch? Herein, herein! … Na, so was: Die Laterne an deinem Gürtel sieht ja aus wie meine!'],['funzel','Ähm … reiner Zufall!'],['amalie','Ich baue eine ganz besondere Laterne. Eine, die denken und sprechen kann. Ein Freund für alle Kinder in Kleinbrunn.'],['amalie','Dafür brauche ich einen Sternenstein. Nur sein Funke ist stark genug, und er hält über hundert Jahre.'],['amalie','Einer soll tief unten im alten Ziehbrunnen liegen. Aber das Seil ist gerissen.']])}
-function finale(){drop('stein');f().funke=1;f().flacker=0;render();save();sfx('end');flash('#ffd46b');
+function finale(){if(!FZ.gate())return;drop('stein');f().funke=1;f().flacker=0;render();save();sfx('end');flash('#ffd46b');
  talk([['amalie','Ein Sternenstein! Ihr habt ihn gefunden! Dann wollen wir mal …'],['','Amalie setzt den Stein vorsichtig in die Laterne. Ein Funke springt über – und die Laterne leuchtet!'],['amalie','Jetzt fehlt nur noch ein Gesicht. Wie soll sie wohl aussehen?'],['funzel','Na, äh … vielleicht so ungefähr wie ich?'],['amalie','Perfekt! Fröhliche Augen und ein Lächeln.'],()=>{render()},['','Amalie malt der Laterne ein Gesicht. Die Laterne blinzelt – und sagt: „Hallo?“'],['funzel','Hallo, kleines Ich! … Partner, das ist so verrückt. Und schau mich an: Ich flackere nicht mehr! Ich fühl mich wie neu!'],['amalie','Willkommen auf der Welt, kleine Laterne. Wie soll ich dich nennen? Hm … Funzel!'],['','Die Zeituhr surrt. Hundert Jahre sausen vorbei – und ihr steht wieder in Herrn Linsners Werkstatt.'],()=>{S.scene='werkstatt';render()},['linsner','Funzel! Du strahlst ja heller als je zuvor!'],['funzel','Das hab ich einer klugen Uhrmacherin zu verdanken. Und meinem allerbesten Partner.'],()=>showEnd('Ihr habt in {min} Funzels Funken gerettet – mit einem Zimmermannshammer, einem Sternenstein und einer Zeituhr.')])}
 function hint(){const o=f();
  if(!o.linsner)return 'Ich fühl mich so flackerig … Herr Linsner weiß bestimmt Rat.';
@@ -113,7 +113,7 @@ function hint(){const o=f();
 
 window.ART4={josef,josefHead,sheep};
 const amaliePic=()=>ART.amalieHead();
-FZ.add({n:4,title:'Funzels Funke',teaser:'Funzel flackert. Eine Reise hundert Jahre zurück.',start:'markt',
+FZ.add({n:4,funken:[['markt',120,330],['werkstatt',742,300],['marktD',640,412],['marktD',80,120],['werkstattD',320,384]],title:'Funzels Funke',teaser:'Funzel flackert. Eine Reise hundert Jahre zurück.',start:'markt',
  endTitle:'Funzel strahlt!',endSub:'Hell wie am ersten Tag.',
  people:{
   linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(true)],

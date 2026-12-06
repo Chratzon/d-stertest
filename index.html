@@ -207,6 +207,11 @@ button{font:inherit;color:inherit}
 .panel .lamp{width:64px;display:block;margin:0 auto}
 .shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.seg{border:2px solid #4a4356;background:#1b1821;border-radius:14px;padding:8px 6px;min-height:44px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg b{font-size:16px;font-weight:600}.seg small{font-size:11.5px;color:#b7afc4;line-height:1.2}
+.seg.on{border-color:var(--acc);background:#3a3545}.seg.on b{color:var(--acc)}
+.seg.sm{padding:4px 6px}
 #chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
 .chip{display:flex;border-radius:99px;background:#3a3545;overflow:hidden}
 .chip .cn{border:0;background:none;padding:0 6px 0 16px;min-height:44px;font-size:17px;font-weight:600;cursor:pointer}
@@ -242,6 +247,7 @@ button{font:inherit;color:inherit}
   <svg class="lamp" id="wholamp" viewBox="0 0 60 60" aria-hidden="true"></svg>
   <h2>Wer spielt?</h2>
   <p>Für die Bestenliste. Ein Spitzname reicht.</p>
+  <div id="diffsel" class="segs" role="group" aria-label="Schwierigkeit"></div>
   <div id="chips"></div>
   <form id="whoform" autocomplete="off"><input id="whoname" maxlength="16" placeholder="Neuer Name" aria-label="Name" enterkeyhint="go"><button class="big" type="submit">Los geht's</button></form>
   <button class="linkbtn" id="whoBack" type="button">Zurück</button>
@@ -249,6 +255,7 @@ button{font:inherit;color:inherit}
 <div id="board" class="ov hide"><div class="panel">
   <h2>Bestenliste</h2>
   <div id="btabs"></div>
+  <div id="bdiffs" class="segs"></div>
   <div id="btitle"></div>
   <ol id="blist"></ol>
   <button class="big sec" id="bclear">Liste leeren</button>

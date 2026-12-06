@@ -84,7 +84,7 @@ function mimiTalk(){const o=f();
  talk([['mimi','Piep! Besuch! Und so ein kleiner – und eine Laterne, die spricht!'],['funzel','Hallo! Wir suchen ein goldenes Rädchen. Es gehört in die Kirchturmuhr.'],['mimi','Das goldene Rad? Das haben meine Kinder gestern gefunden. Es ist ihr neues Karussell.'],['mimi','Ich nehme es ihnen nur weg, wenn sie etwas anderes zum Spielen bekommen. Sonst gibt’s Geschrei.']])}
 function kreiselGeben(){const o=f();drop('kreisel');o.kreisel=1;o.zahnrad=1;give('zahnrad');render();sfx('get');
  talk([['kinder','EIN KREISEL! Piep-piep-hurra!'],['','Die Mäusekinder lassen das goldene Rad sofort stehen und drehen den Kreisel um die Wette.'],['mimi','Na, so schnell ging das noch nie. Hier, nimm das Rädchen mit. Und danke!'],['funzel','Jetzt aber zurück und wieder groß werden!']])}
-function finale(){const o=f();drop('zahnrad');o.ende=1;render();sfx('end');
+function finale(){if(!FZ.gate())return;const o=f();drop('zahnrad');o.ende=1;render();sfx('end');
  talk([['linsner','Das goldene Rädchen! Ihr habt es! Und ihr seid wieder groß. Puh.'],['','Herr Linsner eilt hinüber zum Kirchturm. Ein paar Minuten später …'],['','DING – DONG – DING – DONG! Die Kirchturmuhr läutet über ganz Kleinbrunn.'],['linsner','Perfekt. Und mit den Mäusen hab ich jetzt einen Deal: Sie kriegen Krümel, ich krieg meine Rädchen zurück.'],['funzel','Klein sein war lustig. Aber groß ist auch schön. Gut gemacht, Partner!'],()=>showEnd('Ihr habt die Kirchturmuhr in {min} wieder zum Laufen gebracht – als winzige Abenteurer im Mäuseland.')])}
 function hint(){const o=f();
  if(!o.linsner)return 'Herr Linsner sieht ganz verzweifelt aus. Frag ihn, was los ist.';
@@ -95,7 +95,7 @@ function hint(){const o=f();
  if(S.scene!=='werkstatt')return 'Zurück zum Tischbein und unten auf „Wachsen“ tippen.';
  return 'Gib Herrn Linsner das goldene Rädchen.'}
 
-FZ.add({n:7,title:'Funzel im Mäuseland',teaser:'Ein winziges Rädchen, ein Mauseloch und eine Wunderlupe.',start:'werkstatt',
+FZ.add({n:7,funken:[['bank',240,140],['bank',722,200],['mausloch',200,224],['werkstatt',742,300],['mausloch',400,120]],title:'Funzel im Mäuseland',teaser:'Ein winziges Rädchen, ein Mauseloch und eine Wunderlupe.',start:'werkstatt',
  endTitle:'Ding-dong!',endSub:'Die Kirchturmuhr läuft wieder.',
  extra:{show:()=>!!f().lupe&&!f().ende&&!!sizeSwap[S.scene],label:()=>S.scene==='bank'?'Wachsen':'Schrumpfen',click:sizeClick,icon:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.5 14.5 L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'},
  people:{linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(true)],mimi:['Mama Mimi','#d6b8ff','-44 -76 88 88',()=>maus(0,0,1,{kleid:'purple',schuerze:true,froh:true})],kinder:['Die Mäusekinder','#9fd98b','-44 -76 88 88',()=>maus(0,0,1,{kleid:'green',froh:true})]},
