@@ -3,7 +3,7 @@
 (()=>{
 const {S,k,kn,ln,tl,thick,txt,OL,render,go,give,drop,has,talk,F,N,save,sfx,flash,showEnd,meter,linsHead,mehHead,IC}=FZ;
 const f=()=>S.f;
-const WATER=['see','grotte'];
+const WATER=['see','grotte','wrack'];
 
 /* ---------- Figuren ---------- */
 const geist=(happy)=>`<path d="M0 -46 Q30 -6 30 14 A30 30 0 0 1 -30 14 Q-30 -6 0 -46Z" ${k('water')}/><path d="M-14 -4 Q-10 -20 -2 -26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="-10" cy="8" r="3.4" fill="#2a2630"/><circle cx="10" cy="8" r="3.4" fill="#2a2630"/>${ln(happy?'M-9 18 Q0 26 9 18':'M-8 22 Q0 17 8 22',2.6)}${[[-16,-40,6],[0,-50,7],[16,-40,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#dff4ff" opacity=".9" ${OL} stroke-width="1.5"/>`).join('')}`;
@@ -28,6 +28,16 @@ function see(){const o=f();let s=waterBg('#3fa7d6','#164e7a')+rays();
  if(o.kneifer)s+=`<g transform="translate(560 384)">${shell(0,0,1.1)}</g>`;
  s+=`<rect x="330" y="0" width="140" height="18" fill="#bfe8ff" opacity=".6"/>`;
  return s}
+function holen(){const o=f();o.flossi=1;give('quellstein');render();sfx('magic');talk([['','Flossi flitzt mit der Leuchtmuschel in die Felsspalte und kommt mit dem leuchtenden Stein im Maul zurück.'],['flossi','Ist das der, den ihr sucht?']])}
+const starfish=(x,y,r=1)=>`<g transform="translate(${x} ${y}) rotate(${r*20})"><path d="M0 -18 L5 -6 L18 -6 L8 2 L12 16 L0 8 L-12 16 L-8 2 L-18 -6 L-5 -6Z" ${k('orange')}/><circle r="2" fill="#2a2630"/></g>`;
+function wrack(){const o=f();let s=waterBg('#2f8fc4','#103e63')+rays();
+ s+=`<path d="M0 380 Q200 360 400 384 T800 372 V450 H0Z" ${k('wood3')}/>`;
+ s+=`<g transform="rotate(-8 240 300)"><path d="M80 300 Q100 380 240 384 Q380 380 400 300Z" ${k('wood2')}/>${ln('M100 330 Q240 352 380 330 M120 356 Q240 372 360 356',3)}<rect x="232" y="150" width="12" height="152" ${k('wood')}/><path d="M244 160 L330 220 L244 250Z" fill="#e9e2d6" opacity=".7" ${OL}/></g>`;
+ s+=weed(60,400,100)+weed(620,396,120)+weed(640,396,90);
+ s+=`<rect x="410" y="320" width="110" height="64" rx="6" ${k('wood')}/><path d="M406 324 Q465 284 524 324Z" ${k('wood2')}/><rect x="410" y="336" width="110" height="8" ${k('brass')}/><rect x="454" y="336" width="22" height="24" rx="3" ${k('brass')}/>${o.truhe?'':'<circle cx="465" cy="347" r="3" fill="#2a2630"/>'}`;
+ s+=shell(130,396,.45)+shell(560,404,.4)+shell(300,330,.4)+shell(744,398,.45);
+ s+=`<circle cx="680" cy="414" r="16" ${k('stone3')}/>`+bubbles(680,404,6);
+ return s}
 function grotte(){const o=f();let s=waterBg('#123a5c','#081a2c');
  s+=`<path d="M0 0 H800 V60 Q600 110 400 70 Q200 30 0 90Z" ${k('stone3')}/><path d="M0 450 V360 Q200 330 420 360 T800 350 V450Z" ${k('stone3')}/><path d="M640 100 Q700 160 690 360 L800 360 V60Z" ${k('stone2')}/>`;
  [[120,110,'mush'],[180,96,'purple'],[520,90,'mush'],[740,380,'purple'],[80,370,'mush']].forEach(([x,y,c])=>{s+=`<circle cx="${x}" cy="${y}" r="26" fill="#9fe7ff" opacity=".15"/><path d="M${x} ${y-18} L${x+8} ${y} L${x} ${y+16} L${x-8} ${y}Z" ${k(c)}/>`});
@@ -35,7 +45,7 @@ function grotte(){const o=f();let s=waterBg('#123a5c','#081a2c');
  if(!o.quellstein)s+=`<circle cx="684" cy="262" r="9" fill="#7fe0ff"/><circle cx="684" cy="262" r="20" fill="#7fe0ff" opacity=".3" class="glit"/>`;
  s+=`<ellipse cx="320" cy="372" rx="56" ry="16" fill="#020a14" ${OL}/><path d="M280 366 Q320 356 360 366" fill="none" stroke="#3a5d7a" stroke-width="3"/>`;
  if(o.ende)s+=`<circle cx="320" cy="368" r="14" fill="#7fe0ff"/>`+bubbles(320,360,8);
- s+=fish(o.flossi?600:480,o.flossi?250:220,1,'orange',o.flossi?1:-1);
+ s+=starfish(560,190,1)+starfish(616,178,-1)+fish(o.flossi?600:480,o.flossi?250:220,1,'orange',o.flossi?1:-1);
  s+=`<circle cx="140" cy="400" r="14" ${k('stone3')}/>`+bubbles(140,390,5);
  return s}
 
@@ -65,6 +75,7 @@ const scenes={
    {n:'Fischschwarm',r:[110,140,130,80],act:()=>F('Ein Schwarm gelber Fische. Sie kichern, wenn ich leuchte.')},
    {n:o.kneifer?'Zur Grotte':'Grotteneingang',r:[628,250,130,130],act:()=>{if(o.kneifer)return go('grotte');talk([['kneifer','Zack-zack! Hier kommt keiner durch! Das ist MEIN Höhleneingang.'],['funzel','Warum denn so grantig?'],['kneifer','Weil mein Schneckenhaus zu klein ist! Es zwickt überall. Ohne neues Haus bin ich schlecht gelaunt. Zack!']])}},
    {n:'Krebs Kneifer',r:o.kneifer?[520,350,90,80]:[650,330,90,80],act:()=>talk(o.kneifer?[['kneifer','Endlich ein Haus mit Platz! Geht ruhig durch, ihr zwei.']]:[['kneifer','Zack! Erst ein neues Haus, dann reden wir.']]),use:{muschel:()=>{drop('muschel');o.kneifer=1;render();sfx('get');talk([['kneifer','Ist die für mich?! So viel Platz! Und so schön rosa!'],['','Kneifer krabbelt flink in die große Muschel und macht den Höhleneingang frei.'],['kneifer','Bitte schön, die Grotte gehört euch. Zack!']])}},no:()=>talk([['kneifer','Zack! Damit kann ich nicht wohnen!']])},
+   {n:'Zum Wrack',r:[0,230,70,140],go:'wrack',arrow:[36,300,'l']},
    {n:'Nach oben',r:[330,0,140,40],arrow:[400,40,'u'],act:()=>{N('Ihr schwimmt zurück nach oben und schnappt frische Luft.');go('markt')}}];
    if(!o.seegras)a.push({n:'Dichtes Seegras',r:[180,270,100,150],act:()=>{o.seegras=1;render();F('Ich schieb das Seegras zur Seite … da liegt eine große rosa Muschel!')}});
    else if(!o.muschel)a.push({n:'Muschel',r:[190,360,80,50],act:()=>{o.muschel=1;give('muschel');render();F('Eine große, leere Muschel. Viel zu groß für eine Schnecke – aber vielleicht genau richtig für jemand anderen.')}});
@@ -74,10 +85,22 @@ const scenes={
   draw:grotte,
   hs:()=>{const o=f();return [
    {n:'Felsspalte',r:[650,180,70,160],act:()=>F(o.quellstein?'Leer. Flossi hat ganze Arbeit geleistet.':'Da drin steckt ein leuchtender Stein. Aber die Spalte ist viel zu schmal für uns.')},
-   {n:'Flossi',r:o.flossi?[560,220,90,70]:[440,190,90,70],act:()=>talk(o.flossi?[['flossi','Blubb. Gern geschehen.']]:[['flossi','Blubb. Durch die Spalte? Pass ich locker durch. Aber ich hab so einen Hunger, da kann ich nicht schwimmen.']]),use:{brezel:()=>{drop('brezel');o.flossi=1;give('quellstein');render();sfx('get');talk([['','Flossi mampft die – leicht matschige – Brezel in einem Happs.'],['flossi','Blubb! Lecker! Moment …'],['','Flossi flitzt in die Felsspalte und kommt mit dem leuchtenden Stein im Maul zurück.'],['flossi','Ist das der, den ihr sucht?']])}},no:()=>talk([['flossi','Blubb. Kann man das essen?']])},
+   {n:'Flossi',r:o.flossi?[560,220,90,70]:[440,190,90,70],act:()=>talk(o.flossi?[['flossi','Blubb. Gern geschehen.']]:[['flossi','Blubb. Durch die Spalte? Pass ich locker durch. Aber …'],['flossi',[!o.satt?'… ich hab so einen Hunger, da kann ich keine Flosse rühren.':'',!o.hell?'… und da drin ist es stockdunkel! Ohne Licht trau ich mich nicht rein.':''].filter(Boolean).join(' ')]]),
+    use:{brezel:()=>{drop('brezel');o.satt=1;render();sfx('get');talk([['','Flossi mampft die – leicht matschige – Brezel in einem Happs.'],['flossi','Blubb! Lecker!']].concat(o.hell?[()=>holen()]:[['flossi','Aber in die dunkle Spalte trau ich mich trotzdem nicht. Da braucht es Licht.']]))},
+     leuchtmuschel:()=>{drop('leuchtmuschel');o.hell=1;render();sfx('get');talk([['','Flossi klemmt sich die Leuchtmuschel unter die Flosse. Jetzt hat er seine eigene Taschenlampe.'],['flossi','Blubb! Jetzt seh ich alles!']].concat(o.satt?[()=>holen()]:[['flossi','Nur … mit leerem Bauch schwimmt es sich so schlecht.']]))}},no:()=>talk([['flossi','Blubb. Kann man das essen?']])},
    {n:'Leere Quelle',r:[260,340,120,50],act:()=>F('Hier sprudelt normalerweise die Quelle. Jetzt ist da nur ein leeres Loch.'),use:{quellstein:finale}},
    {n:'Blubberquelle',r:[110,370,60,50],act:luftAuf},
-   {n:'Zurück zum See',r:[0,180,70,160],go:'see',arrow:[36,260,'l']}]}}
+   {n:'Zurück zum See',r:[0,180,70,160],go:'see',arrow:[36,260,'l']},
+   {n:'Seesterne',r:[540,160,100,60],act:()=>F('Zwei Seesterne kleben an der Grottenwand. Sie winken. Glaube ich.')}]}},
+ wrack:{
+  enter:()=>{if(!f().v_w2){f().v_w2=1;talk([['funzel','Ein altes, versunkenes Fischerboot! Und darin steht eine Truhe.'],['funzel','Vielleicht ist da etwas Nützliches drin.']])}},
+  draw:wrack,
+  hs:()=>{const o=f();const a=[
+   {n:'Truhe',r:[400,300,130,90],act:()=>{if(o.truhe)return F('Die Truhe ist offen und leer.');talk([['','Auf dem Truhendeckel ist etwas eingeritzt:'],['','„Fische im See · Muscheln im Wrack · Seesterne in der Grotte“'],()=>FZ.lock('Zahlenschloss der Truhe','truhe',v=>{if(v==='342'){o.truhe=1;give('leuchtmuschel');render();sfx('magic');return talk([['','Klack! Der Deckel springt auf. Darin liegt eine Muschel, die von innen leuchtet!'],['funzel','Eine Leuchtmuschel! Wie eine Unterwasser-Taschenlampe.']])}render();sfx('bad');F('Klack. Nichts. Lass uns nochmal genau zählen.')})])}},
+   {n:'Bootsrumpf',r:[90,170,300,200],act:()=>F('Das alte Fischerboot von Kleinbrunn. Hier unten sieht es ganz friedlich aus.')},
+   {n:'Blubberquelle',r:[650,380,60,50],act:luftAuf},
+   {n:'Zurück zum See',r:[730,180,70,160],go:'see',arrow:[764,260,'r']}];
+   return a}}
 };
 function luftAuf(){f().luft=100;sfx('get');F('Blubb-blubb! Luft wieder voll.')}
 function tauchen(){f().luft=100;N('Du setzt den Taucherhelm auf, Funzel kuschelt sich in die Glocke – und ihr springt in den Brunnenschacht. Platsch!');go('see')}
@@ -104,10 +127,10 @@ function hint(){const o=f();
  if(!o.v_s)return 'Setz den Taucherhelm am Brunnen ein.';
  if((f().luft||0)<30&&WATER.includes(S.scene))return 'Schnell, zur Blubberquelle – die Luft wird knapp!';
  if(!o.kneifer){if(!o.seegras)return 'Im dichten Seegras links versteckt sich etwas.';if(!o.muschel)return 'Nimm die große Muschel mit.';return 'Kneifer sucht ein größeres Haus. Gib ihm die Muschel.'}
- if(!o.quellstein)return o.v_g?'Flossi passt durch die Spalte – aber er hat Hunger. Die Brezel von Frau Mehlig!':'Der Weg in die Grotte ist frei.';
+ if(!o.flossi){if(!o.v_g)return 'Der Weg in die Grotte ist frei.';if(!o.satt&&!o.hell)return 'Flossi passt durch die Spalte, aber er hat Hunger und Angst im Dunkeln. Brezel und Licht helfen.';if(!o.hell)return o.truhe?'Gib Flossi die Leuchtmuschel.':o.v_w2?'Die Truhe im Wrack hat ein Zahlenschloss. Zähl die Fische im See, die Muscheln im Wrack und die Seesterne in der Grotte.':'Links im See liegt ein altes Wrack. Vielleicht findet sich dort Licht für Flossi.';return 'Flossi hat Hunger. Die Brezel von Frau Mehlig!'}
  return 'Leg den Quellstein in die leere Quelle.'}
 
-FZ.add({n:6,funken:[['see',520,80],['see',300,330],['grotte',460,96],['werkstatt',742,292],['markt',560,118]],title:'Funzel und der Brunnengeist',teaser:'Der Brunnen ist trocken. Tief unten wartet ein Geheimnis.',start:'markt',
+FZ.add({n:6,funken:[['see',520,80],['see',300,330],['wrack',610,110],['werkstatt',742,292],['markt',560,118]],title:'Funzel und der Brunnengeist',teaser:'Der Brunnen ist trocken. Tief unten wartet ein Geheimnis.',start:'markt',
  endTitle:'Plätscher-plätscher!',endSub:'Der Brunnen sprudelt wieder.',
  tick:dt=>{if(!WATER.includes(S.scene)||S.f.ende){if(!S.f.ende)meter(null);return}
   if(!FZ.dlgOn){S.f.luft=Math.max(0,(S.f.luft==null?100:S.f.luft)-dt/700)}
@@ -118,6 +141,7 @@ FZ.add({n:6,funken:[['see',520,80],['see',300,330],['grotte',460,96],['werkstatt
   gummi:{n:'Einmachgummi',ic:()=>`<ellipse cx="32" cy="32" rx="22" ry="16" fill="none" stroke="#2a2630" stroke-width="10"/><ellipse cx="32" cy="32" rx="22" ry="16" fill="none" class="t-red" stroke-width="6"/>`},
   brezel:{n:'Brezel',ic:IC.brezel},
   helm:{n:'Taucherhelm',ic:()=>`<path d="M10 52 v-20 a22 22 0 0 1 44 0 v20z" ${k('brass')}/><circle cx="32" cy="34" r="13" ${k('glass')}/><path d="M26 28 l5 -5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`},
+  leuchtmuschel:{n:'Leuchtmuschel',ic:()=>`<circle cx="32" cy="36" r="26" fill="#9fe7ff" opacity=".35"/>${shell(32,38,1)}`},
   muschel:{n:'Große Muschel',ic:()=>shell(32,38,1.1)},
   quellstein:{n:'Quellstein',ic:()=>`<circle cx="32" cy="32" r="26" fill="#7fe0ff" opacity=".3"/><path d="M32 8 L50 26 L42 52 L22 52 L14 26Z" fill="#7fe0ff" ${OL}/><path d="M26 20 L22 34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`}},
  scenes,hint,

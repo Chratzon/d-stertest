@@ -46,14 +46,18 @@ const scenes={
  baeckerei:{
   draw:()=>ART.baeckerei({ofenAn:true,happy:true,tray:true,kurbel:true}),
   hs:()=>[
-   {n:'Frau Mehlig',r:[372,100,128,168],act:()=>talk(f().decke?[['mehlig','Die Tischdecke ist trocken! Jetzt kann das Erntefest kommen.']]:[['mehlig','Ach, Kindchen. Morgen ist Erntefest, und meine Festtischdecke ist klatschnass. Sie hängt draußen auf der Leine.'],['mehlig','Bei diesem grauen Wetter trocknet die nie!']])},
+   {n:'Frau Mehlig',r:[372,100,128,168],act:mehligTalk,use:{eier:eierAbgeben,fernbedienung:()=>talk([['mehlig','Eine Fernbedienung? Da fehlen ja die Batterien. In meiner Küchenwaage stecken welche … aber ohne Waage kann ich nicht backen.']])},no:()=>talk([['mehlig','Danke, Kindchen, aber das brauche ich nicht.']])},
    {n:'Zum Marktplatz',r:[0,392,190,58],go:'markt',arrow:[40,420,'d']}]},
  hof:{
-  draw:()=>{let s=ART2.hof({day:true,stall:true,eimer:true});s+=kuerbis(f().kuerbis);if(!f().hahn)s+=`<g transform="translate(560 420) scale(.6) rotate(-70)">${hahnBlech()}</g>`;return s+wetter()},
-  onWetter:w=>{if(w==='regen'&&!f().kuerbis){f().kuerbis=1;render();sfx('get');talk([['','Es regnet und regnet. Der kleine Kürbis trinkt und trinkt – und wächst und wächst!'],['kasimir','Kikeri-WOW! Das ist der größte Kürbis, den Kleinbrunn je gesehen hat!']]);check()}},
+  draw:()=>{const o=f();let s=ART2.hof({day:true,stall:true,eimer:true});s+=kuerbis(o.kuerbis);s+=huehner(o);if(!f().hahn)s+=`<g transform="translate(560 420) scale(.6) rotate(-70)">${hahnBlech()}</g>`;return s+wetter()},
+  onWetter:w=>{const o=f();
+   if(w==='regen'&&!o.huehner&&!o.huehnerNass){o.huehnerNass=1;render()}
+   if(w==='regen'&&!o.kuerbis){o.kuerbis=1;render();sfx('get');talk([['','Es regnet und regnet. Der kleine Kürbis trinkt und trinkt – und wächst und wächst!'],['kasimir','Kikeri-WOW! Das ist der größte Kürbis, den Kleinbrunn je gesehen hat!'],['kasimir','… Moment. Kikeri-NEIN! Meine Hühner! Die sind ja patschnass! Morgen ist doch die große Hühnerschau!']]);check();return}
+   if(w==='sonne'&&o.huehnerNass&&!o.huehner){o.huehner=1;o.huehnerNass=0;render();sfx('get');talk([['','Die Sonne wärmt den Mooshof. Die Hühner schütteln sich, plustern sich auf – und sind flauschiger als je zuvor.'],['kasimir','Kikeri-SUPER! So flauschig waren die noch nie. Die Hühnerschau gewinnen wir!']]);check()}},
   hs:()=>{const a=[
-   {n:'Kasimir',r:[586,190,110,122],act:()=>talk(f().kuerbis?[['kasimir','Mit DEM Kürbis gewinnen wir jeden Preis!']]:[['kasimir','Kikeri-ach. Mein Kürbis für das Erntefest ist winzig. Es hat seit Wochen nicht geregnet.']]),no:()=>talk([['kasimir','Kikeri-nö.']])},
+   {n:'Kasimir',r:[586,190,110,122],act:()=>{const o=f();talk(o.huehnerNass?[['kasimir','Meine armen Hühner sind patschnass! Die müssen dringend trocknen, sonst sehen sie morgen aus wie nasse Waschlappen.']]:o.kuerbis?[['kasimir',o.huehner?'Riesenkürbis UND flauschige Hühner. Kikeri-perfekt!':'Mit DEM Kürbis gewinnen wir jeden Preis!']]:[['kasimir','Kikeri-ach. Mein Kürbis für das Erntefest ist winzig. Es hat seit Wochen nicht geregnet.'],['kasimir','Und morgen ist auch noch Hühnerschau. Hoffentlich bleiben meine Mädels wenigstens schön trocken.']])},no:()=>talk([['kasimir','Kikeri-nö.']])},
    {n:'Kürbis',r:f().kuerbis?[330,340,124,100]:[366,400,56,40],act:()=>F(f().kuerbis?'Riesig! Da passen drei Laternen rein.':'Ein winziger Kürbis. Der hat Durst.')},
+   {n:'Hühner',r:[430,230,110,90],act:huehnerKlick},
    {n:'Zum Marktplatz',r:[0,300,80,150],go:'markt',arrow:[40,400,'l']}];
    if(!f().hahn)a.push({n:'Blech-Wetterhahn',r:[520,380,90,60],act:()=>{f().hahn=1;give('hahn');render();talk([['kasimir','Der Blech-Wetterhahn? Der ist gestern im Sturm vom Scheunendach gefallen. Nimm ihn ruhig mit.'],['kasimir','Der guckt mich sowieso immer so eitel an. Kikeri-pff!']])}});
    return a}},
@@ -69,39 +73,64 @@ const scenes={
   draw:()=>ART.turmspitze({ende:true,sparkle:f().ende})+machine(f()),
   hs:()=>[
    {n:'Graf Grauschleier',r:[478,52,150,376],act:grafTalk,use:{hahn:hahnRein},no:()=>talk([['graf','Hm? Damit kann meine Wettermaschine nichts anfangen.']])},
-   {n:'Wettermaschine',r:[646,120,140,256],act:()=>F(f().hahnDran?'Die Wettermaschine summt zufrieden. Steuern kannst du sie mit der Fernbedienung.':'Die Wettermaschine. Oben auf der Antenne fehlt etwas.'),use:{hahn:hahnRein}},
+   {n:'Wettermaschine',r:[646,120,140,256],act:()=>F(f().hahnDran?(f().fern?'Die Wettermaschine summt zufrieden. Steuern kannst du sie mit der Fernbedienung.':'Die Wettermaschine summt. Aber die Fernbedienung braucht noch Batterien.'):'Die Wettermaschine. Oben auf der Antenne fehlt etwas.'),use:{hahn:hahnRein}},
    {n:'Treppe runter',r:[0,384,150,66],go:'markt',arrow:[40,420,'d']}]}
 };
-function hahnRein(){drop('hahn');f().hahnDran=1;f().fern=1;f().wetter='grau';render();sfx('magic');
- talk([['graf','Mein Wetterhahn! Jetzt weiß die Maschine wieder, woher der Wind weht.'],['','Die Wettermaschine brummt, blinkt und pfeift.'],['graf','Und hier ist die Fernbedienung. Damit kannst du überall in Kleinbrunn das Wetter umschalten: Sonne, Regen, Wind.'],['funzel','Unten ist ein neuer Knopf aufgetaucht. Wetter auf Knopfdruck – wie toll ist das denn!']])}
+function hahnRein(){drop('hahn');f().hahnDran=1;f().wetter='grau';give('fernbedienung');render();sfx('magic');
+ talk([['graf','Mein Wetterhahn! Jetzt weiß die Maschine wieder, woher der Wind weht.'],['','Die Wettermaschine brummt, blinkt und pfeift.'],['graf','Und hier ist die Fernbedienung. Damit kannst du überall in Kleinbrunn das Wetter umschalten: Sonne, Regen, Wind.'],['funzel','Ich drück mal … nichts passiert.'],['graf','Oh. Die Batterien! Die hab ich für meine elektrische Zahnbürste gebraucht. Ihr müsst euch neue besorgen.']])}
+function mehligTalk(){const o=f();const a=[];
+ if(!o.mehlig){o.mehlig=1;a.push(['mehlig','Ach, Kindchen. Morgen ist Erntefest, und meine Festtischdecke ist klatschnass. Sie hängt draußen auf der Leine.'],['mehlig','Bei diesem grauen Wetter trocknet die nie!'],['mehlig','Und für meinen Erntekuchen fehlen mir auch noch die Eier. Kasimirs Hühner legen die besten in ganz Kleinbrunn.'])}
+ else if(!o.batterien)a.push(['mehlig',has('fernbedienung')?'Batterien? In meiner Küchenwaage stecken welche. Aber die brauche ich, bis der Erntekuchen fertig ist – und dafür fehlen mir noch Eier.':'Ohne Eier kein Erntekuchen. Kasimirs Hühner auf dem Mooshof legen die besten.']);
+ else a.push(['mehlig',o.decke?'Die Tischdecke ist trocken und der Kuchen im Ofen! Jetzt kann das Erntefest kommen.':'Der Kuchen ist im Ofen. Jetzt fehlt nur noch eine trockene Tischdecke.']);
+ talk(a)}
+function eierAbgeben(){const o=f();drop('eier');o.batterien=1;give('batterien');render();sfx('get');
+ talk([['mehlig','Frische Eier vom Mooshof! Jetzt kann ich den Erntekuchen backen.'],['','Frau Mehlig rührt, knetet und schiebt den Kuchen in den Ofen.'],['mehlig','Die Waage brauch ich heute nicht mehr. Nimm dir die Batterien raus – für deine Fernbedienung.']])}
+function huehnerKlick(){const o=f();
+ if(o.huehnerNass)return F('Die Hühner sind patschnass und zittern. Die brauchen Sonne!');
+ if(!o.eierGet){o.eierGet=1;give('eier');render();sfx('get');return talk([['','Im Nest liegen drei frische Eier.'],['kasimir','Die Eier? Nimm sie ruhig mit. Für Frau Mehligs Erntekuchen geb ich gern was ab.']])}
+ F(o.huehner?'Die Hühner sind trocken und flauschig wie Wattebäusche.':'Kasimirs Hühner gackern zufrieden vor sich hin.')}
+function huehner(o){let s='';
+ if(!o.eierGet)s+=`<ellipse cx="510" cy="318" rx="26" ry="9" ${k('hay')}/>`+[496,510,524].map(x=>`<ellipse cx="${x}" cy="312" rx="6" ry="8" fill="#fffaf0" stroke="#2a2630" stroke-width="2"/>`).join('');
+ if(o.huehnerNass)s+=`<g pointer-events="none">`+[[462,250],[490,240],[512,256],[476,272]].map(([x,y],i)=>`<path d="M${x} ${y} q-4 8 0 10 q4 -2 0 -10z" fill="#9fd3ff" stroke="#2a2630" stroke-width="1.5"><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="${.8+i*.2}s" repeatCount="indefinite"/></path>`).join('')+'</g>';
+ if(o.huehner)s+=`<g pointer-events="none">`+[[456,244],[516,236]].map(([x,y])=>`<path d="M${x} ${y} l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z" fill="#fff6b0"/>`).join('')+'</g>';
+ return s}
 function grafTalk(){const o=f();
  if(o.ende)return talk([['graf','Ein Regenbogen zum Erntefest! Schöner geht es nicht.']]);
- const done=['decke','kuerbis','drachen'].filter(x=>o[x]).length;
- if(done===3&&!o.upgrade){o.upgrade=1;render();sfx('magic');return talk([['graf','Ihr habt das Wetter für alle hingekriegt? Tischdecke, Kürbis UND Drachen? Fantastisch!'],['graf','Dann verrate ich euch das Geheimnis meiner Maschine: Sie kann auch Sonne und Regen gleichzeitig!'],['graf','Ich hab die Fernbedienung erweitert. Schaltet auf „Regenbogen“ – als Krönung fürs Erntefest!']])}
+ const done=WUENSCHE.filter(x=>o[x]).length;
+ if(done===4&&!o.upgrade){o.upgrade=1;render();sfx('magic');return talk([['graf','Ihr habt das Wetter für alle hingekriegt? Tischdecke, Kürbis, Hühner UND Drachen? Fantastisch!'],['graf','Dann verrate ich euch das Geheimnis meiner Maschine: Sie kann auch Sonne und Regen gleichzeitig!'],['graf','Ich hab die Fernbedienung erweitert. Schaltet auf „Regenbogen“ – als Krönung fürs Erntefest!']])}
  if(o.upgrade)return talk([['graf','Schaltet auf Regenbogen! Am schönsten sieht er vom Marktplatz aus.']]);
- if(o.fern)return talk([['graf',`Schon ${done} von 3 Wetterwünschen erfüllt! Frau Mehlig, Kasimir und Paul brauchen jeweils das richtige Wetter.`]]);
+ if(o.fern)return talk([['graf',`Schon ${done} von 4 Wetterwünschen erfüllt! Frau Mehlig, Kasimir und Paul brauchen jeweils das richtige Wetter. Und Kasimir hat gleich zwei Wünsche, hab ich gehört.`]]);
+ if(o.hahnDran)return talk([['graf','Batterien, Batterien … Wer in Kleinbrunn hat denn sowas? Vielleicht jemand mit einer elektrischen Küchenwaage?']]);
  if(o.graf)return talk([['graf','Ohne den Wetterhahn auf der Antenne weiß meine Maschine nicht, woher der Wind weht.']]);
  o.graf=1;talk([['graf','Willkommen! Schaut euch meine neueste Erfindung an: die Wettermaschine!'],['graf','Morgen ist Erntefest, und alle in Kleinbrunn wünschen sich anderes Wetter. Da dachte ich: Ich mach es einfach selbst!'],['graf','Leider fehlt oben auf der Antenne der Wetterhahn. Ohne ihn weiß die Maschine nicht, woher der Wind weht. Der Sturm hat ihn mir gestern geklaut …'],['funzel','Ein Wetterhahn? Kasimir auf dem Mooshof hat bestimmt einen gesehen.']])}
-function check(){const o=f();if(['decke','kuerbis','drachen'].every(x=>o[x])&&!o.upgrade)setTimeout(()=>talk([['funzel','Alle drei Wetterwünsche erfüllt! Lass uns dem Grafen Bescheid sagen.']]),50)}
+const WUENSCHE=['decke','kuerbis','huehner','drachen'];
+function check(){const o=f();if(WUENSCHE.every(x=>o[x])&&!o.upgrade)setTimeout(()=>talk([['funzel','Alle vier Wetterwünsche erfüllt! Lass uns dem Grafen Bescheid sagen.']]),50)}
 function wetterKlick(){const o=f();const L=ORDER();const i=L.indexOf(o.wetter);o.wetter=L[(i+1)%L.length];sfx('magic');render();
  if(o.wetter==='bogen')return finale();const sc=FZ.C.scenes[S.scene];if(sc.onWetter)sc.onWetter(o.wetter)}
 function finale(){const o=f();if(!FZ.gate()){o.wetter='sonne';render();return}o.ende=1;S.scene='markt';render();save();sfx('end');
  talk([['','Die Sonne scheint, ein feiner Regen fällt – und über ganz Kleinbrunn spannt sich ein riesiger Regenbogen.'],['mehlig','Ohhh! Ein Regenbogen zum Erntefest!'],['paul','Mein Drachen fliegt mitten durch!'],['graf','Rot, Orange, Gelb, Grün, Blau, Lila – und keinmal geniest. Diese Brille ist Gold wert!'],['funzel','Das schönste Wetter von allen: Sonne, Regen und gute Laune gleichzeitig. Gut gemacht, Partner!'],()=>showEnd('Ihr habt in {min} das Wetter für ganz Kleinbrunn gemacht – und zum Schluss einen Regenbogen gezaubert.')])}
 function hint(){const o=f();
  if(!o.graf)return 'Graf Grauschleier hat oben im Turm eine neue Erfindung.';
- if(!o.fern){if(!o.hahn)return 'Der Wetterhahn liegt auf dem Mooshof neben der Scheune.';return 'Bring den Wetterhahn zur Wettermaschine oben im Turm.'}
+ if(!o.hahnDran){if(!o.hahn)return 'Der Wetterhahn liegt auf dem Mooshof neben der Scheune.';return 'Bring den Wetterhahn zur Wettermaschine oben im Turm.'}
+ if(!o.fern){if(has('batterien'))return 'Leg die Batterien in die Fernbedienung: erst die Batterien antippen, dann die Fernbedienung.';if(has('eier'))return 'Bring Frau Mehlig die Eier für ihren Erntekuchen.';if(!o.mehlig)return 'Wer hat Batterien? Frag mal Frau Mehlig in der Bäckerei.';return 'Frau Mehlig braucht Eier. Im Hühnernest auf dem Mooshof liegen welche.'}
  if(!o.decke)return 'Frau Mehligs Tischdecke auf dem Marktplatz ist nass. Stell auf dem Marktplatz das Wetter auf Sonne!';
  if(!o.kuerbis)return 'Kasimirs Kürbis auf dem Mooshof hat Durst. Lass es dort regnen!';
+ if(!o.huehner)return 'Die Hühner auf dem Mooshof sind patschnass. Lass dort die Sonne scheinen!';
  if(!o.drachen)return 'Pauls Drachen hängt auf der Wiese im Baum. Da hilft nur kräftiger Wind!';
- if(!o.upgrade)return 'Alle drei Wünsche erfüllt! Erzähl es dem Grafen.';
+ if(!o.upgrade)return 'Alle vier Wünsche erfüllt! Erzähl es dem Grafen.';
  return 'Schalte das Wetter auf Regenbogen!'}
 
+window.ART9={wiese};
 FZ.add({n:9,funken:[['wiese',700,330],['hof',60,200],['markt',470,120],['turmspitze',120,140],['baeckerei',700,80]],title:'Funzel und die Wettermaschine',teaser:'Sonne, Regen oder Wind? Jeder will was anderes.',start:'markt',
  endTitle:'Ein Regenbogen!',endSub:'Das Erntefest kann kommen.',
  init:()=>{if(!S.f.wetter)S.f.wetter='grau';render()},
  extra:{show:()=>!!f().fern&&!f().ende,label:()=>'Wetter: '+NAME[f().wetter||'grau'],click:wetterKlick,icon:'<circle cx="8" cy="9" r="4" fill="currentColor"/><path d="M8 20h9a4 4 0 0 0 0-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 8 20Z" fill="none" stroke="currentColor" stroke-width="2"/>'},
  people:{graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(true)],mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(true)],kasimir:['Kasimir','#f28a24','-16 -96 80 80',()=>ART.rooster(true)],paul:['Paul','#ff8a8d','-30 -150 60 60',()=>ART5.paul(0,0,true)]},
- items:{hahn:{n:'Blech-Wetterhahn',ic:()=>`<g transform="translate(30 56) scale(.62)">${hahnBlech()}</g>`}},
+ items:{hahn:{n:'Blech-Wetterhahn',ic:()=>`<g transform="translate(30 56) scale(.62)">${hahnBlech()}</g>`},
+  fernbedienung:{n:'Fernbedienung (leer)',ic:()=>`<rect x="20" y="8" width="24" height="48" rx="6" ${k('metal')}/><circle cx="32" cy="20" r="5" ${k('red')}/>${[0,1,2].map(i=>`<circle cx="${26+i*6}" cy="34" r="2.5" ${k('dark')}/>`).join('')}<rect x="25" y="42" width="14" height="6" rx="2" ${k('yellow')}/>`},
+  batterien:{n:'Batterien',ic:()=>[18,34].map(x=>`<rect x="${x}" y="14" width="12" height="38" rx="3" ${k('green')}/><rect x="${x+3}" y="10" width="6" height="5" ${k('metal')}/>${ln(`M${x+3} 30 h6 M${x+6} 27 v6`,2)}`).join('')},
+  eier:{n:'Eier',ic:()=>`<ellipse cx="32" cy="48" rx="24" ry="8" ${k('hay')}/>`+[20,32,44].map(x=>`<ellipse cx="${x}" cy="40" rx="7" ry="10" fill="#fffaf0" stroke="#2a2630" stroke-width="2"/>`).join('')}},
+ recipes:{'batterien+fernbedienung':()=>{drop('batterien');drop('fernbedienung');f().fern=1;render();sfx('magic');talk([['','Klick, klick – die Batterien sitzen. Die Fernbedienung piept fröhlich.'],['funzel','Unten ist ein neuer Knopf aufgetaucht. Wetter auf Knopfdruck – wie toll ist das denn!']])}},
  scenes,hint,
  intro:[['','Kleinbrunn, einen Tag vor dem großen Erntefest. Der Himmel ist grau in grau.'],['funzel','So ein trübes Wetter! Und morgen ist Erntefest.'],['funzel','Der Graf hat uns eine Nachricht geschickt: Wir sollen sofort in den Turm kommen. Er hat was Neues erfunden!']]});
 })();
