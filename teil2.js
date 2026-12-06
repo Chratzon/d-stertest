@@ -27,6 +27,8 @@ function hof(o=f()){let s=o.day?`<rect width="800" height="450" ${kn('sky')}/><c
  if(!o.eimer)s+=`<path d="M104 362 L110 398 H136 L142 362Z" ${k('metal')}/>${ln('M106 362 Q123 342 140 362',2.5)}`;
  s+=`<rect x="440" y="248" width="100" height="70" ${k('wood')}/><path d="M430 252 L490 214 L550 252Z" ${k('roofRed')}/><rect x="474" y="278" width="30" height="40" ${k('dark')}/>${ln('M450 318 V350 M530 318 V350',5)}${ln('M470 350 L500 318',4)}`;
  s+=hen(482,292)+(o.day?'':`<text class="zz" x="500" y="236" font-size="14">z z</text>`);
+ if(o.heu!==undefined&&!o.heu)s+=`<ellipse cx="380" cy="388" rx="34" ry="20" ${k('hay')}/>${ln('M356 384 l10 -8 M376 380 l8 -10 M396 386 l10 -6',2)}`;
+ if(o.sonnenblume===0)s+=`${thick('M420 384 V296','leaf',4)}<path d="M420 340 q-18 -4 -20 -14 q14 0 20 14z" ${k('leaf')}/>`+(o.sbOffen?Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<ellipse cx="${(420+Math.cos(a)*16).toFixed(1)}" cy="${(290+Math.sin(a)*16).toFixed(1)}" rx="9" ry="5" transform="rotate(${i*36} ${(420+Math.cos(a)*16).toFixed(1)} ${(290+Math.sin(a)*16).toFixed(1)})" ${k('yellow')}/>`}).join('')+`<circle cx="420" cy="290" r="10" ${k('trunk')}/>`:`<path d="M410 296 Q406 278 420 270 Q434 278 430 296Z" ${k('leaf')}/>${ln('M420 272 V294',1.5)}`);
  let fz='';for(let x=580;x<=800;x+=44)fz+=`<rect x="${x}" y="300" width="12" height="72" rx="2" ${k('wood3')}/>`;s+=`<rect x="570" y="314" width="230" height="10" ${k('wood3')}/><rect x="570" y="344" width="230" height="10" ${k('wood3')}/>`+fz;
  if(o.kasimir!==false&&!has('kasimir')&&!o.kasimirOben)s+=`<g transform="translate(630 300) scale(.85)">${ART.rooster(o.warm)}</g>`;
  return s}
@@ -36,6 +38,7 @@ function wald(o=f()){let s=`<rect width="800" height="450" ${kn('nightSky')}/>${
  s+=`<path d="M540 400 Q560 200 560 80 L680 80 Q680 200 700 400Z" ${k('trunk')}/><circle cx="560" cy="60" r="70" ${k('tree')}/><circle cx="680" cy="50" r="76" ${k('tree')}/><circle cx="620" cy="30" r="70" ${k('tree')}/>`;
  s+=`<ellipse cx="620" cy="214" rx="44" ry="58" ${k('dark')}/>`;
  s+=`<path d="M592 250 Q592 182 620 178 Q648 182 648 250Z" ${k('hive')}/>${ln('M594 214 H646 M596 234 H644 M600 196 H640',2)}<ellipse cx="620" cy="242" rx="8" ry="5" fill="#2a2630"/>`;
+ if(o.glocke===0)s+=[[262,0],[290,1],[314,0]].map(([x,j])=>`${thick(`M${x} 412 Q${x+4} 380 ${x+12} ${370-j*10}`,'leaf',3)}<path d="M${x+6} ${382-j*10} q6 -12 12 0 l2 8 h-16z" ${k('blue')}/><path d="M${x+12} ${364-j*10} q5 -10 10 0 l2 7 h-14z" ${k('blue')}/>`).join('');
  if(o.waldlicht)s+=bee(586,190,1)+bee(656,226,.9)+bee(600,264,.8)+`<g transform="translate(648 168)">${queen()}</g>`;
  s+=`<rect x="414" y="180" width="10" height="230" ${k('wood2')}/><rect x="414" y="180" width="52" height="8" ${k('wood2')}/>`+lantern(458,206,o.waldlicht);
  s+=`<path d="M380 300 H460 L472 312 L460 324 H380Z" ${k('wood3')}/>`+txt(424,317,11,'MOOSHOF');
@@ -80,7 +83,10 @@ const scenes={
   draw:hof,
   hs:()=>{const a=[
    {n:'Stalllaterne',r:[280,196,42,60],act:()=>F(f().stall?'Die Stalllaterne leuchtet. Jetzt sieht man den ganzen Stall.':'Eine Stalllaterne. Aus. Viel zu hoch für meine kurzen Beinchen.'),use:{stab:()=>{if(f().stall)return F('Die brennt doch schon.');f().stall=1;render();sfx('color');talk([['','Funzel hüpft vom Stab zur Stalllaterne – pff! – und schon leuchtet der ganze Stall.'],['berta','Muuuh? Wer hat denn das Licht angemacht?']])}}},
-   {n:'Kuh Berta',r:[140,290,150,90],act:()=>{if(!f().stall)return talk([['berta','Muuuh? Wer ist da? Ich seh die Hand vor dem Huf nicht.']]);talk([['berta','Muuuh. Milch? Gern. Aber nicht ins Stroh, bitte – hast du was zum Auffangen?']])},use:{eimer:()=>{if(!f().stall)return talk([['berta','Im Dunkeln? Da trifft man den Eimer nie. Muuh.']]);drop('eimer');f().milch=1;give('milch');talk([['','Ritsch, ratsch – Berta gibt einen halben Eimer frische Milch.'],['berta','Bitte schön. Und grüß Kasimir, der arme Kerl.']])}},no:()=>talk([['berta','Muuh? Das kann man ja nicht mal fressen.']])},
+   {n:'Kuh Berta',r:[140,290,150,90],act:()=>{if(!f().stall)return talk([['berta','Muuuh? Wer ist da? Ich seh die Hand vor dem Huf nicht.']]);if(!f().satt)return talk([['berta','Muuuh. Milch? Erst Frühstück! Mein Magen knurrt lauter als Kasimir kräht.'],['berta','Da hinten neben der Scheune liegt doch Heu …']]);talk([['berta','Muuuh. Milch? Gern. Aber nicht ins Stroh, bitte – hast du was zum Auffangen?']])},use:{heu:()=>{drop('heu');f().satt=1;render();talk([['','Berta mampft das Heu. Mampf, mampf, mampf.'],['berta','Muuuh! Herrlich. Jetzt hab ich wieder Milch für dich.']])},eimer:()=>{if(!f().stall)return talk([['berta','Im Dunkeln? Da trifft man den Eimer nie. Muuh.']]);if(!f().satt)return talk([['berta','Muuuh! Mit leerem Bauch gibt es keine Milch. Erst Frühstück, bitte!']]);drop('eimer');f().milch=1;give('milch');talk([['','Ritsch, ratsch – Berta gibt einen halben Eimer frische Milch.'],['berta','Bitte schön. Und grüß Kasimir, der arme Kerl.']])}},no:()=>talk([['berta','Muuh? Das kann man ja nicht mal fressen.']])},
+   {n:'Heuhaufen',r:[344,368,72,42],act:()=>{if(!f().stall)return dark();if(f().heu)return F('Nur noch ein paar Halme. Den Rest hat Berta.');f().heu=1;give('heu');render();F('Ein dicker Arm voll duftendes Heu.')}},
+   {n:'Sonnenblume',r:[400,262,42,122],act:()=>{const o=f();if(!o.stall)return dark();if(o.sonnenblume)return F('Da wächst bestimmt bald eine neue.');if(!o.sbOffen)return F('Eine Sonnenblume. Ihre Blüte ist fest zugeklappt – sie wartet auf die Sonne. Oder auf etwas, das so ähnlich leuchtet …');o.sonnenblume=1;give('sonnenblume');render();F('Die gelbe Sonnenblume kommt mit.')},
+    use:{stab:()=>{const o=f();if(o.sbOffen||o.sonnenblume)return F('Die ist doch schon offen.');o.sbOffen=1;render();sfx('color');talk([['','Funzel schwebt auf dem Stab ganz nah an die Sonnenblume heran und strahlt, so hell sie kann.'],['funzel','Guten Morgen, Blümchen! Ich bin zwar nicht die Sonne, aber fast!'],['','Langsam, ganz langsam klappt die Sonnenblume ihre gelben Blätter auf.']])}}},
    {n:'Hühnerstall',r:[428,212,124,140],act:()=>talk([['huhn','Gaaack! Ruhe da draußen, es ist Nacht! … Oder Morgen? Gack, egal. Wir schlafen.']])},
    {n:'Zum Marktplatz',r:[0,300,80,150],go:'markt',arrow:[40,400,'l']},
    {n:'Zum Wald',r:[700,250,100,90],go:'wald',arrow:[760,280,'r']}];
@@ -92,7 +98,8 @@ const scenes={
   draw:wald,
   hs:()=>[
    {n:'Waldlaterne',r:[436,180,48,60],act:()=>F(f().waldlicht?'Die Waldlaterne leuchtet. Jetzt sieht man sogar den hohlen Baum da drüben.':'Eine Laterne am Wegweiser. Ganz schön weit oben.'),use:{stab:()=>{if(f().waldlicht)return F('Die leuchtet doch schon.');f().waldlicht=1;render();sfx('color');talk([['','Funzel zündet die Waldlaterne an. Licht fällt auf einen hohlen Baum – und darin summt es!'],['funzel','Ein Bienenstock! Und eine Biene mit Krönchen.']])}}},
-   {n:'Bienenstock',r:[560,150,130,130],act:()=>{if(!f().waldlicht)return dark('Da drüben summt es ganz leise. Aber es ist viel zu dunkel.');if(f().honig)return talk([['biene','Bsss. Schlaf gut – oder wach gut. Was auch immer gerade dran ist.']]);talk([['biene','Bsss! Wer weckt uns mitten in der Nacht?'],['funzel','Eigentlich ist es schon Morgen, Frau Königin. Wir bräuchten ein bisschen Honig – für Kasimir, den Hahn.'],['biene','Honig gibt es nur für Freunde. Und Freunde bringen Blumen. Bsss.']])},use:{blume:()=>{if(!f().waldlicht)return dark();drop('blume');f().honig=1;give('honig');render();talk([['biene','Oh, eine rote Blume! Wie aufmerksam. Bsss!'],['','Die Bienen schwirren kurz in ihren Stock und bringen eine dicke Honigwabe.'],['biene','Hier, für den heiseren Hahn. Gute Besserung!']])}},no:()=>talk([['biene','Bsss! Damit können wir nichts anfangen.']])},
+   {n:'Bienenstock',r:[560,150,130,130],act:()=>{if(!f().waldlicht)return dark('Da drüben summt es ganz leise. Aber es ist viel zu dunkel.');if(f().honig)return talk([['biene','Bsss. Schlaf gut – oder wach gut. Was auch immer gerade dran ist.']]);talk([['biene','Bsss! Wer weckt uns mitten in der Nacht?'],['funzel','Eigentlich ist es schon Morgen, Frau Königin. Wir bräuchten ein bisschen Honig – für Kasimir, den Hahn.'],['biene','Honig gibt es nur für Freunde. Und Freunde bringen Blumen. Bsss.'],['biene','Drei Blumen, bitte: eine rote, eine gelbe und eine blaue. Wie die Farben von Kleinbrunn!']].concat(bluemchen()?[['biene',`${bluemchen()} von 3 hab ich schon. Bsss!`]]:[]))},use:{blume:()=>blumeGeben('blume','rote'),sonnenblume:()=>blumeGeben('sonnenblume','gelbe'),glockenblume:()=>blumeGeben('glockenblume','blaue')},no:()=>talk([['biene','Bsss! Damit können wir nichts anfangen.']])},
+   {n:'Glockenblumen',r:[248,340,90,80],act:()=>{const o=f();if(!o.waldlicht)return dark('Da unten wächst irgendwas. Aber es ist viel zu dunkel.');if(o.glocke)return F('Die anderen Glockenblumen lassen wir stehen.');o.glocke=1;give('glockenblume');render();F('Eine blaue Glockenblume. Wenn man ganz genau hinhört, bimmelt sie.')}},
    {n:'Leuchtpilze',c:[165,400,40],act:()=>F('Leuchtpilze! Hübsch, aber leider nur ein ganz kleines Licht.')},
    {n:'Zum Mooshof',r:[0,300,100,150],go:'hof',arrow:[40,400,'l']}]},
  turmtor:{lights:()=>[[460,160,240],[150,70,60],[672,330,90]],darkness:()=>.8,
@@ -129,6 +136,11 @@ function grafTalk(){if(f().sonne)return talk([['graf','So ein schöner Morgen! U
  talk([['graf','Hmpf? Wer ist da? Es ist dunkel, also schlafe ich. Gute Nacht!'],['funzel','Herr Graf, die Sonne geht nicht auf! Kasimir hat nicht gekräht.'],['graf','Kasimir? Der Hahn vom Mooshof? Dann bringt ihn halt her. Hier oben hört ihn die Sonne bestimmt. Gähn.']])}
 function finale(){if(!FZ.gate())return;drop('kasimir');f().kasimirOben=1;render();save();
  talk([['','Der Graf öffnet das große runde Fenster. Kasimir flattert auf den Sims, plustert sich auf und holt tief Luft …'],()=>{sfx('crow');sfx('end')},['kasimir','KIKERIKIIIIIIII!'],()=>{fadeDark(3500);setTimeout(()=>{f().sonne=1;render();save()},3600)},['','Ganz langsam wird der Himmel hell. Erst rosa, dann orange – und dann blinzelt die Sonne über die Hügel.'],['graf','Ein Sonnenaufgang! Und durch meine rosarote Brille sieht er doppelt so schön aus.'],['kasimir','Kikeriki! Entschuldigung für die Verspätung, liebe Sonne!'],['funzel','Guten Morgen, Kleinbrunn! Endlich kann ich mal Pause machen. Gut gemacht, Partner!'],()=>{f().sonne=1;render();showEnd('Ihr habt in {min} die Sonne geweckt – mit warmer Honigmilch und einem sehr lauten Hahn.')}])}
+const BL=['blume','sonnenblume','glockenblume'];
+const bluemchen=()=>BL.filter(b=>f()['b_'+b]).length;
+function blumeGeben(id,farbe){const o=f();if(!o.waldlicht)return dark();drop(id);o['b_'+id]=1;render();sfx('get');
+ const n=bluemchen();if(n<3)return talk([['biene',`Oh, eine ${farbe} Blume! Wie aufmerksam. Bsss!`],['biene',`Das ist Nummer ${n}. Noch ${3-n} – dann gibt es Honig.`]]);
+ o.honig=1;give('honig');render();talk([['biene',`Und jetzt auch noch die ${farbe}! Rot, Gelb und Blau – ein Strauß wie ein Regenbogen. Bsss!`],['','Die Bienen schwirren kurz in ihren Stock und bringen eine dicke Honigwabe.'],['biene','Hier, für den heiseren Hahn. Gute Besserung!']])}
 function hint(){const o=f();
  if(!o.v_b)return 'Frau Mehligs Bäckerei ist hell erleuchtet. Vielleicht weiß sie, warum es nicht hell wird.';
  if(!o.lampe){
@@ -138,8 +150,12 @@ function hint(){const o=f();
  if(!o.v_h)return 'Die Laterne leuchtet. Rechts unten geht es zum Mooshof.';
  if(!o.heiser)return 'Sprich mal mit Kasimir auf dem Zaun.';
  if(!has('warm')&&!o.geheilt){
-  if(!o.milch){if(!o.stall)return 'Im Stall ist es zu dunkel. Zünde die Stalllaterne mit dem Laternenstab an.';if(!o.eimer)return 'Neben dem Stalltor steht ein Eimer.';return 'Berta gibt Milch, wenn du ihr den Eimer hinhältst.'}
-  if(!o.honig){if(!o.blume)return 'Die Bienen mögen Blumen. In Frau Mehligs Blumenkasten am Marktplatz blühen welche.';if(!o.waldlicht)return 'Im Wald ist es zu dunkel. Zünde die Laterne am Wegweiser an.';return 'Schenk der Bienenkönigin die Blume.'}
+  if(!o.milch){if(!o.stall)return 'Im Stall ist es zu dunkel. Zünde die Stalllaterne mit dem Laternenstab an.';if(!o.satt)return has('heu')?'Gib Berta das Heu zum Frühstück.':'Berta hat Hunger. Neben der Scheune liegt ein Heuhaufen.';if(!o.eimer)return 'Neben dem Stalltor steht ein Eimer.';return 'Berta gibt Milch, wenn du ihr den Eimer hinhältst.'}
+  if(!o.honig){if(!o.waldlicht)return 'Im Wald ist es zu dunkel. Zünde die Laterne am Wegweiser an.';const h=BL.filter(b=>has(b));if(h.length)return 'Schenk der Bienenkönigin die Blume'+(h.length>1?'n':'')+'.';
+   if(!o.blume&&!o.b_blume)return 'Die Bienen wollen eine rote Blume. In Frau Mehligs Blumenkasten am Marktplatz blühen welche.';
+   if(!o.sonnenblume&&!o.b_sonnenblume)return o.sbOffen?'Die Sonnenblume auf dem Mooshof ist offen. Pflück sie!':'Auf dem Mooshof wächst eine Sonnenblume. Sie öffnet sich nur, wenn etwas sie hell anstrahlt – wie wär es mit Funzel auf dem Laternenstab?';
+   if(!o.glocke)return 'Fehlt noch eine blaue Blume. Im Wald, gleich neben dem Weg, wachsen Glockenblumen.';
+   return 'Bring der Bienenkönigin die Blumen.'}
   if(has('milch')&&has('honig'))return 'Misch Milch und Honig: Wähl eins davon aus und tipp aufs andere.';
   if(has('honigmilch'))return 'Kalte Honigmilch hilft nicht. Frau Mehlig kann sie im Ofen warm machen.'}
  if(has('warm'))return 'Schnell, bring Kasimir die warme Honigmilch!';
@@ -149,6 +165,7 @@ function hint(){const o=f();
 window.ART2={hof,wald,berta,queen,hen,bee,lantern,mushroom};
 const kasPic=()=>`<g transform="translate(0 0)">${ART.rooster(true)}</g>`;
 FZ.add({n:2,funken:[['markt',560,118],['hof',60,200],['wald',300,140],['werkstatt',120,60],['turmtor',600,120]],title:'Funzel und die lange Nacht',teaser:'Die Sonne will einfach nicht aufgehen.',start:'markt',
+ init:()=>{const o=S.f;if(o.heu===undefined){o.heu=0;o.sonnenblume=0;o.glocke=0}},
  endTitle:'Guten Morgen!',endSub:'Die Sonne scheint wieder über Kleinbrunn.',
  people:{
   kasimir:['Kasimir','#f28a24','-16 -96 80 80',kasPic],
@@ -161,6 +178,9 @@ FZ.add({n:2,funken:[['markt',560,118],['hof',60,200],['wald',300,140],['werkstat
   stab:{n:'Laternenstab mit Funzel',ic:()=>`${thick('M10 58 L46 14','wood2',5)}<g transform="translate(30 -2) scale(.55)">${FZ.funzelSVG({happy:true})}</g>`},
   schnur:{n:'Schnur',ic:IC.schnur},
   blume:{n:'Rote Blume',ic:()=>`${thick('M32 60 V30','leaf',3)}<path d="M32 46 q-14 -2 -16 -12 q12 0 16 12z" ${k('leaf')}/>${[[0,-12],[11,-4],[7,9],[-7,9],[-11,-4]].map(([x,y])=>`<circle cx="${32+x}" cy="${22+y}" r="8" ${k('red')}/>`).join('')}<circle cx="32" cy="22" r="5" ${k('yellow')}/>`},
+  sonnenblume:{n:'Sonnenblume',ic:()=>`${thick('M32 62 V34','leaf',3)}`+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,x=(32+Math.cos(a)*14).toFixed(1),y=(24+Math.sin(a)*14).toFixed(1);return `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.5" transform="rotate(${i*36} ${x} ${y})" ${k('yellow')}/>`}).join('')+`<circle cx="32" cy="24" r="9" ${k('trunk')}/>`},
+  glockenblume:{n:'Glockenblume',ic:()=>`${thick('M24 62 Q28 34 40 18','leaf',3)}<path d="M26 40 q7 -14 14 0 l2 9 h-18z" ${k('blue')}/><path d="M36 20 q6 -12 12 0 l2 8 h-16z" ${k('blue')}/>`},
+  heu:{n:'Heu',ic:()=>`<ellipse cx="32" cy="42" rx="24" ry="14" ${k('hay')}/>${ln('M16 40 l10 -10 M30 38 l8 -12 M42 42 l10 -8',2)}`},
   eimer:{n:'Leerer Eimer',ic:()=>`<path d="M14 24 L20 58 H44 L50 24Z" ${k('metal')}/>${ln('M16 24 Q32 2 48 24',3)}<ellipse cx="32" cy="24" rx="18" ry="5" ${k('metal2')}/>`},
   milch:{n:'Eimer Milch',ic:()=>`<path d="M14 24 L20 58 H44 L50 24Z" ${k('metal')}/>${ln('M16 24 Q32 2 48 24',3)}<ellipse cx="32" cy="24" rx="18" ry="5" ${k('white')}/>`},
   honig:{n:'Honigwabe',ic:()=>[[24,22],[40,22],[16,36],[32,36],[48,36],[24,50],[40,50]].map(([x,y])=>`<path d="M${x} ${y-9} l8 4.5 v9 l-8 4.5 l-8 -4.5 v-9z" ${k('hive')}/>`).join('')},

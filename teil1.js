@@ -5,7 +5,7 @@ const {S,k,kn,ln,tl,thick,txt,OL,fog,allCol,render,applyColors,go,give,drop,has,
 const f=()=>S.f;
 
 function release(ch,line){
- S.col[ch]=true;render();save();
+ S.col[ch]=true;if(ch==='b'&&has('fetzen'))drop('fetzen');render();save();
  requestAnimationFrame(()=>requestAnimationFrame(()=>applyColors()));
  flash({r:'#e23b3f',y:'#ffd23f',b:'#3a7bd5'}[ch]);sfx('color');
  const L=[['',line],['funzel',{r:'ROT ist frei! Schau mal durchs Fenster – die Dächer, die Blumen, alles leuchtet!',y:'GELB ist frei! Und ich … ich strahle wieder! Juhuu!',b:'BLAU ist frei! Der Himmel ist zurück!'}[ch]]];
@@ -16,7 +16,7 @@ function release(ch,line){
 
 const scenes={
  markt:{
-  draw:()=>ART.markt({holz:!f().holz,glitter:!f().brilleGefischt,smoke:!allCol()})+fog(1),
+  draw:()=>ART.markt({holz:!f().holz,glitter:!f().brilleGefischt,smoke:!allCol()})+(f().ast?'':thick('M246 270 L320 236','trunk',6)+thick('M300 246 L312 230','trunk',4)+`<ellipse cx="314" cy="226" rx="9" ry="5" ${k('leaf')}/>`)+fog(1),
   hs:()=>{const a=[
    {n:'Bäckerei Mehlig',r:[160,212,58,115],go:'baeckerei'},
    {n:'Schaufenster',r:[34,206,122,82],act:()=>F('Lauter Deko-Brezeln aus Holz. Frau Mehlig hat sie liebevoll angemalt – jetzt sind auch die grau.')},
@@ -26,7 +26,11 @@ const scenes={
    {n:'Brunnen',r:[312,230,176,162],act:()=>F(f().brilleGefischt?'Nur noch graues Wasser. Grau, aber immerhin nass.':'Da unten am Grund glitzert etwas! Viel zu tief zum Greifen – und das Wasser ist eiskalt.'),
     use:{angel:()=>{if(f().brilleGefischt)return F('Da unten ist nichts mehr.');f().brilleGefischt=1;drop('angel');give('brille');render();talk([['','Du lässt die Magnetangel langsam ins Wasser … Klonk! Da hängt etwas dran.'],['funzel','Eine Brille! Mit ganz dicken Gläsern. Ich wette, die gehört Herrn Linsner.']])},
      magnet:()=>F('Mit dem Magnet allein kommen wir nicht bis zum Grund. Wir bräuchten etwas, um ihn hinunterzulassen.'),
-     schnur:()=>F('Eine Schnur ohne etwas dran fängt nur Wasser.')}},
+     schnur:()=>F('Eine Schnur ohne etwas dran fängt nur Wasser.'),
+     magnetschnur:()=>F('Vom Rand aus baumelt der Magnet nur an der Brunnenwand herum. Das Glitzern liegt genau in der Mitte. Wir bräuchten eine lange Stange!'),
+     rute:()=>F('Eine Angel ohne Haken? Da beißt höchstens ein grauer Wassertropfen an.'),
+     ast:()=>F('Mit dem Ast kann ich im Wasser rühren, aber nichts herausholen.')}},
+   {n:'Baum',r:[232,186,96,106],act:()=>{if(f().ast)return F('Ein grauer Baum. Im Frühling ist er bestimmt wunderschön grün.');f().ast=1;give('ast');render();F('In der Baumkrone hängt ein langer, abgebrochener Ast. Ein Ruck – und schon hab ich ihn!')}},
    {n:'Werkstatt Linsner',r:[608,226,58,99],go:'werkstatt'},
    {n:'Werkstatt-Schild',r:[542,160,126,46],act:()=>F('„Linsner – Brillen & Tüftelei“. Mit Zahnrädern verziert, wie sich das für einen Tüftler gehört.')},
    {n:'Zeitung',r:[64,350,70,28],act:()=>talk([['','„Kleinbrunner Bote“: GRAF GRAUSCHLEIER KAUFT ALTEN UHRTURM. Der Graf: „Farbe ist Lärm für die Augen!“'],['funzel','Hm. Und seit heute Nacht ist alles grau. Zufall? Glaub ich nicht.']])},
@@ -89,7 +93,7 @@ const scenes={
    {n:'Roter Hahn',r:[254,244,72,74],act:()=>F(c.r?'Der rote Hahn steht weit offen.':'Der rote Hahn ist total festgerostet. Der bewegt sich keinen Millimeter.'),use:{oel:()=>{if(c.r)return F('Der ist doch schon offen.');drop('oel');release('r','Ein Tropfen Öl hier, ein Tropfen da … Quiiietsch – der Hahn dreht sich! Rotes Licht schießt durch die Rohre nach draußen.')}}},
    {n:'Gelber Hahn',r:[372,244,74,58],act:()=>F(c.y?'Die Kurbel sitzt bombenfest. Der gelbe Hahn ist offen.':'Am gelben Hahn fehlt der Griff. Da ist nur ein viereckiger Stummel.'),use:{kurbel:()=>{drop('kurbel');release('y','Die Kurbel passt genau auf den Stummel! Kurbel, kurbel, kurbel … Gelbes Licht flutet hinaus.')}}},
    {n:'Blauer Hahn',r:[460,250,100,58],act:()=>{if(c.b)return F('Das Zahlenschloss ist offen, der blaue Hahn auch.');lock('Zahlenschloss am blauen Hahn','code',v=>{if(v==='352')return release('b','Klick – klack – KLACK! Das Zahlenschloss springt auf. Der blaue Hahn dreht sich, und blaues Licht rauscht hinaus.');render();save();sfx('bad');F(f().zettel?'Klack. Nichts passiert. Lass uns lieber noch mal nachzählen.':'Klack. Nichts passiert. Ohne den richtigen Code geht da nichts. Ob der Graf ihn irgendwo aufgeschrieben hat?')})}},
-   {n:'Zettel',r:[80,138,100,126],act:()=>{f().zettel=1;talk([['','Ein Zettel in krakeliger Schrift:'],['','„Notiz an mich (weil ich ihn IMMER vergesse): Code für den blauen Hahn = Tauben auf dem Marktplatz · Brezeln im Bäckerfenster · Zahnräder am Linsner-Schild. – G.G.“'],['funzel','Der Graf ist ziemlich vergesslich. Zum Glück für uns!']])}},
+   {n:'Zettel',r:[80,138,100,126],act:()=>{f().zettel=1;talk([['','Ein Zettel in krakeliger Schrift:'],['','„Notiz an mich (weil ich ihn IMMER vergesse): Code für den blauen Hahn = Tauben auf dem Marktplatz · Brezeln im Bäckerfenster · …“'],['','Der Rest ist abgerissen.'],...(f().zettel2?[['funzel','Und das dritte Stück haben wir ja: Zahnräder am Linsner-Schild!']]:[['funzel','Mist, die dritte Zahl fehlt! Der graue Wind hat den Fetzen bestimmt durch ganz Kleinbrunn geweht.'],['funzel','Vielleicht hat ihn jemand gefunden. Fragen wir doch mal herum.']])])}},
    {n:'Treppe',r:[630,40,170,340],arrow:[720,60,'u'],act:()=>{if(allCol())return go('turmspitze');F('Auf der Treppe wabert eine dicke Nebelwand. Solange der Grauomat läuft, kommen wir da nicht durch.')}},
    {n:'Nach draußen',r:[0,384,150,66],go:'turmtor',arrow:[40,420,'l']}];
    if(c.r&&!f().scherbe)a.push({n:'Glasscherbe',r:[276,392,50,42],act:()=>{f().scherbe=1;give('scherbe');render();F('Ein Stück vom roten Glaskolben. Es funkelt wie ein Himbeerbonbon.')}});
@@ -108,6 +112,7 @@ const scenes={
 function mehligTalk(){
  if(!f().ofenAn){if(!f().mehligKennt){f().mehligKennt=1;return talk([['mehlig','Ach, Kindchen! Und eine kleine Laterne! Habt ihr das gesehen? Alles grau! Sogar mein Teig!'],['mehlig','Und als wär das nicht genug, ist mir heute Nacht das Feuer ausgegangen. Das Holz ist alle. Ohne Feuer keine Brezeln!'],['funzel','Hm … neben Herrn Linsners Werkstatt liegt doch ein Holzstapel.']])}
   return talk([['mehlig','Ohne Holz bleibt mein Ofen kalt, Schätzchen.']])}
+ if(f().zettel&&!f().zettel2){f().zettel2=1;give('fetzen');render();return talk([['funzel','Frau Mehlig, ist Ihnen heute Nacht vielleicht ein Zettel zugeflogen?'],['mehlig','Ein Zettel? Ach, du meinst den Fetzen hier! Der klebte heute früh an meinem Schaufenster. Ich wollte schon den Ofen damit anzünden.'],['','Auf dem Fetzen steht in krakeliger Schrift: „… Zahnräder am Linsner-Schild. – G.G.“'],['funzel','Das ist das fehlende Stück! Jetzt haben wir alle drei Teile vom Code.']])}
  if(allCol())return talk([['mehlig','Schau dir meine Brezeln an – goldbraun, wie früher! Du bist ein Schatz!']]);
  if(!f().kurbel)return talk([['mehlig','Mein Ofen glüht wieder! Und nimm ruhig die alte Kurbel von meiner Teigmaschine mit, wenn du sie brauchst.']]);
  talk([['mehlig','Wenn jetzt nur noch die Farben zurückkämen … Eine graue Brezel ist einfach traurig.']])}
@@ -141,9 +146,13 @@ function hint(){const c=S.col,F_=f();
   if(!F_.brilleGefischt){
    if(has('angel'))return 'Mit der Magnetangel kommst du an das Glitzern im Brunnen. Wähl sie unten aus und tipp dann auf den Brunnen.';
    if(!F_.v_w)return 'Im Brunnen auf dem Marktplatz glitzert etwas. Lass uns mal in der Werkstatt von Herrn Linsner vorbeischauen.';
-   if(has('magnet')&&has('schnur'))return 'Magnet und Schnur … die könnte man verbinden! Wähl eins davon aus und tipp dann aufs andere.';
-   if(!has('magnet'))return 'Im Regal von Herrn Linsner liegt etwas, das Metall anzieht.';
-   return F_.schubOffen?'In der offenen Schublade liegt noch die Schnur.':'Schau mal in die Schublade der Werkbank.';}}
+   const P={m:has('magnet'),s:has('schnur'),a:has('ast'),ms:has('magnetschnur'),r:has('rute')};
+   if(P.ms&&P.a||P.r&&P.m)return 'Das passt zusammen! Wähl eins davon aus und tipp dann aufs andere – fertig ist die Angel.';
+   if(P.m&&P.s||P.s&&P.a)return 'Die Schnur lässt sich mit etwas anderem verbinden. Wähl eins aus und tipp dann aufs andere.';
+   if(!P.m&&!P.ms&&!P.r&&!F_.magnet)return 'Im Regal von Herrn Linsner liegt etwas, das Metall anzieht.';
+   if(!P.s&&!P.ms&&!P.r&&!F_.schnur)return F_.schubOffen?'In der offenen Schublade liegt noch die Schnur.':'Schau mal in die Schublade der Werkbank.';
+   if(!F_.ast)return 'Vom Brunnenrand aus kommen wir nicht bis in die Mitte. Wir brauchen eine Stange – im Baum am Marktplatz hängt ein langer Ast.';
+   return 'Bau dir eine Angel: Ast, Schnur und Magnet gehören zusammen.';}}
  if(!F_.ofenAn)return has('holz')?'Bring das Holz zu Frau Mehlig in die Bäckerei.':(F_.mehligKennt?'Frau Mehligs Ofen braucht Holz. Neben der Werkstatt liegt ein Holzstapel.':'Schau doch mal in der Bäckerei vorbei. Frau Mehlig weiß immer, was los ist.');
  if(!F_.v_t)return 'Der Nebel kommt aus dem Turm. Rechts am Marktplatz geht ein Weg hinauf.';
  if(!F_.gansSchlaeft)return has('brezel')?'Die frische Brezel duftet herrlich. Gertrud würde sicher nicht Nein sagen.':'Gertrud lässt niemanden vorbei, aber sie hat Hunger auf was Leckeres. Frau Mehlig hat bestimmt was.';
@@ -151,7 +160,7 @@ function hint(){const c=S.col,F_=f();
  if(!F_.torOffen)return 'Probier den großen Schlüssel an der Turmtür.';
  if(!c.r)return 'Der rote Hahn ist festgerostet. Herr Linsners Ölkännchen wirkt da Wunder.';
  if(!c.y)return has('kurbel')?'Steck die Kurbel auf den Stummel am gelben Hahn.':'Am gelben Hahn fehlt der Griff. Frau Mehligs Teigmaschine hat eine Kurbel …';
- if(!c.b)return F_.zettel?'Zähl auf dem Marktplatz nach: die Tauben (auch oben auf den Dächern!), die Brezeln im Schaufenster und die Zahnräder am Linsner-Schild.':'Das Zahlenschloss am blauen Hahn braucht einen Code. Vielleicht hat der vergessliche Graf ihn irgendwo notiert?';
+ if(!c.b)return F_.zettel&&!F_.zettel2?'Auf dem Zettel fehlt das letzte Stück. Frau Mehlig hat heute früh etwas an ihrem Schaufenster gefunden …':F_.zettel?'Zähl auf dem Marktplatz nach: die Tauben (auch oben auf den Dächern!), die Brezeln im Schaufenster und die Zahnräder am Linsner-Schild.':'Das Zahlenschloss am blauen Hahn braucht einen Code. Vielleicht hat der vergessliche Graf ihn irgendwo notiert?';
  if(!F_.grafGesehen)return 'Die Nebelwand ist weg. Ab die Treppe hoch zum Grafen!';
  if(!F_.rosa){if(!has('scherbe'))return 'Unten im Maschinenraum liegt eine rote Glasscherbe. Die könnte noch nützlich sein.';return 'Herr Linsner ist Brillenmacher. Erzähl ihm vom niesenden Grafen und bring ihm das rote Glas.'}
  if(!F_.ende)return 'Bring dem Grafen die rosarote Brille!';
@@ -160,8 +169,11 @@ function hint(){const c=S.col,F_=f();
 FZ.add({n:1,funken:[['markt',150,108],['werkstatt',740,300],['baeckerei',620,36],['turmtor',210,200],['maschinenraum',180,412]],title:'Funzel und der Farbdieb',teaser:'Kleinbrunn ist über Nacht grau geworden.',start:'markt',col:{r:false,y:false,b:false},
  endSub:'Kleinbrunn ist wieder bunt.',
  people:{mehlig:['Frau Mehlig','#ff9cc2','-50 -72 100 100',()=>mehHead(f().ofenAn)],linsner:['Herr Linsner','#9fd98b','-48 -46 96 96',()=>linsHead(f().linsnerSieht)],gans:['Gertrud','#f7c48a','4 -150 68 68',()=>gans(0,0,false,!f().schluessel)],graf:['Graf Grauschleier','#c9c3d4','-50 -92 100 140',()=>grafHead(f().ende)]},
- items:{holz:{n:'Holzscheite',ic:IC.holz},magnet:{n:'Magnet',ic:IC.magnet},schnur:{n:'Schnur',ic:IC.schnur},angel:{n:'Magnetangel',ic:IC.angel},brille:{n:'Linsners Brille',ic:IC.brille},oel:{n:'Ölkännchen',ic:IC.oel},brezel:{n:'Frische Brezel',ic:IC.brezel},kurbel:{n:'Kurbel',ic:IC.kurbel},schluessel:{n:'Großer Schlüssel',ic:IC.schluessel},scherbe:{n:'Rote Glasscherbe',ic:IC.scherbe},rosa:{n:'Rosarote Brille',ic:IC.rosa}},
- recipes:{'magnet+schnur':()=>{drop('magnet');drop('schnur');give('angel');F('Schnur an den Magnet geknotet – fertig ist die Magnetangel!')}},
+ items:{holz:{n:'Holzscheite',ic:IC.holz},magnet:{n:'Magnet',ic:IC.magnet},schnur:{n:'Schnur',ic:IC.schnur},angel:{n:'Magnetangel',ic:()=>`${thick('M8 58 L52 10','trunk',4)}${ln('M52 10 Q56 30 50 38',1.6)}<g transform="translate(34 34) scale(.5)">${IC.magnet()}</g>`},magnetschnur:{n:'Magnet an Schnur',ic:IC.angel},ast:{n:'Langer Ast',ic:()=>thick('M8 56 L56 10','trunk',5)+thick('M36 30 L46 40','trunk',3)+`<ellipse cx="48" cy="42" rx="7" ry="4" ${k('leaf')}/>`},rute:{n:'Angelrute ohne Haken',ic:()=>thick('M8 58 L52 10','trunk',4)+ln('M52 10 Q58 34 50 50',1.6)},fetzen:{n:'Zettel-Fetzen',ic:()=>`<path d="M12 14 H50 L46 22 L52 30 L44 38 L50 50 H12Z" ${k('paper')}/>${ln('M18 24 H38 M18 32 H34 M18 40 H40',2)}`},brille:{n:'Linsners Brille',ic:IC.brille},oel:{n:'Ölkännchen',ic:IC.oel},brezel:{n:'Frische Brezel',ic:IC.brezel},kurbel:{n:'Kurbel',ic:IC.kurbel},schluessel:{n:'Großer Schlüssel',ic:IC.schluessel},scherbe:{n:'Rote Glasscherbe',ic:IC.scherbe},rosa:{n:'Rosarote Brille',ic:IC.rosa}},
+ recipes:{'magnet+schnur':()=>{drop('magnet');drop('schnur');give('magnetschnur');F('Schnur an den Magnet geknotet. Jetzt fehlt nur noch eine lange Stange.')},
+  'ast+schnur':()=>{drop('ast');drop('schnur');give('rute');F('Schnur an den Ast gebunden – eine Angelrute! Fehlt nur noch etwas, das anbeißt … oder anzieht.')},
+  'ast+magnetschnur':()=>{drop('ast');drop('magnetschnur');give('angel');F('Ast, Schnur und Magnet – fertig ist die Magnetangel!')},
+  'magnet+rute':()=>{drop('magnet');drop('rute');give('angel');F('Magnet an die Rute geknotet – fertig ist die Magnetangel!')}},
  scenes,hint,
  intro:[['','Kleinbrunn, an einem Morgen im Herbst.'],['funzel','Aufwachen, Partner! Schnell, schau dir das an!'],['funzel','Über Nacht ist ganz Kleinbrunn GRAU geworden. Die Dächer, die Blumen, der Himmel – sogar ich! Dabei bin ich eine Laterne. Ich sollte LEUCHTEN!'],['funzel','Siehst du den Turm da hinten rechts? Da quillt grauer Nebel raus. Wetten, das hat was damit zu tun?'],['funzel','Tipp einfach auf alles, was dir auffällt. Gegenstände wählst du unten aus und benutzt sie dann im Bild. Und wenn du nicht weiterweißt: Ich hab immer einen Tipp für dich.']]});
 })();

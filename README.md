@@ -15,7 +15,19 @@ Zehn kleine Point-and-Click-Abenteuer mit **Funzel**, einer sprechenden Laterne.
 | 9 | Funzel und die Wettermaschine | Sonne, Regen und Wind per Knopfdruck umschalten. |
 | 10 | Funzels Überraschungsfest | Funzel darf nichts merken. Einladungen über eine Karte verteilen, den Festplatz schmücken. |
 
-Jeder Teil ist für sich spielbar und dauert etwa 15 bis 30 Minuten.
+Jeder Teil ist für sich spielbar und dauert je nach Schwierigkeitsstufe etwa 10 bis 20 Minuten.
+
+## Schwierigkeitsstufen
+
+Vor jedem Teil wählt man die Stufe. Jede Stufe hat ihre eigene Bestenliste.
+
+| Stufe | Funken | Zeigen | Tipps |
+|---|---|---|---|
+| Leicht | keine | beliebig oft | beliebig oft, ohne Zeitstrafe |
+| Mittel | 3 von 5 finden | 3-mal | beliebig oft, je +30 Sekunden |
+| Schwer | alle 5 finden | nicht verfügbar | 3-mal, je +30 Sekunden |
+
+Funken sind kleine Glitzer, die in den Szenen versteckt sind. Ohne genug Funken lässt sich das Finale nicht auslösen.
 
 ## Spielen
 
@@ -25,7 +37,7 @@ Jeder Teil ist für sich spielbar und dauert etwa 15 bis 30 Minuten.
 - **Tipp**: Funzel verrät, was als Nächstes zu tun ist
 - **Zeigen**: blendet kurz alle klickbaren Stellen ein
 - Der Spielstand wird pro Teil automatisch auf dem Gerät gespeichert
-- Vor jedem Teil fragt das Spiel, wer spielt. Die Zeit läuft oben rechts mit, am Ende gibt es einen Eintrag in der Bestenliste (pro Teil, nur auf dem Gerät)
+- Vor jedem Teil fragt das Spiel, wer spielt. Die Zeit läuft oben rechts mit, am Ende gibt es einen Eintrag in der Bestenliste (pro Teil und Stufe, nur auf dem Gerät)
 
 ## Aufbau
 

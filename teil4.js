@@ -44,10 +44,11 @@ const scenes={
    {n:'Baum',r:[226,160,96,120],act:()=>F('Ein großer, alter Baum. Der steht hier bestimmt schon ewig.')}]},
  werkstatt:{
   enter:()=>{if(!f().v_w){f().v_w=1;linsnerTalk()}},
-  draw:()=>ART.werkstatt({person:'linsner',sees:true,hammer:!f().hammer,knopf:!f().knopf,uhr:has('uhr')||f().uhrHeil?null:'kaputt'}),
+  draw:()=>ART.werkstatt({person:'linsner',sees:true,schubOffen:f().schubOffen,schnur:!f().schnur,hammer:!f().hammer,knopf:!f().knopf,uhr:has('uhr')||f().uhrHeil?null:'kaputt'}),
   hs:()=>{const a=[
    {n:'Herr Linsner',r:[548,140,132,290],act:linsnerTalk,no:()=>talk([['linsner','Hm, hm. Damit kann ich dir gerade nicht weiterhelfen.']])},
    {n:'Wanduhr',r:[340,52,80,80],act:()=>F('Tick, tack. Hundert Jahre sind ganz schön viele Ticks.')},
+   {n:'Schublade',r:[208,290,128,60],act:()=>{const o=f();if(!o.schubOffen){o.schubOffen=1;render();sfx('step');return F('Quietsch! In der Schublade liegt ein Knäuel dicke Baumwollschnur.')}if(!o.schnur){o.schnur=1;give('schnur');render();return F('Die Schnur kommt mit.')}F('Leer – bis auf drei Schrauben und einen Keks-Krümel. Manche Dinge ändern sich nie.')}},
    {n:'Zum Marktplatz',r:[0,380,160,70],go:'markt',arrow:[40,420,'l']}];
    if(!f().hammer)a.push({n:'Alter Hammer',r:[684,64,102,72],act:()=>{if(!f().josef)return talk([['linsner','Finger weg, das ist ein Museumsstück! Den hat vor hundert Jahren ein Zimmermann hier liegen lassen und nie abgeholt.']]);hammerHolen()}});
    if(!f().knopf)a.push({n:'Knopfglas',r:[170,76,40,48],act:()=>{f().knopf=1;give('knopf');render();talk([['linsner','Das Knopfglas? Nimm ruhig, ich hab genug Knöpfe für drei Leben.']])}});
@@ -59,7 +60,7 @@ const scenes={
   hs:()=>{const a=[
    {n:'Zimmermann Josef',r:[316,168,112,262],act:josefTalk,use:{hammer:hammerZurueck},no:()=>talk([['josef','Danke, aber das brauch ich nicht. Was ich brauch, ist mein Hammer!']])},
    {n:'Fachwerk',r:[14,60,224,268],act:()=>talk([['josef','Das wird mal die erste Bäckerei von Kleinbrunn. Eichenholz, sauber verzapft – das hält hundert Jahre, mindestens!'],['funzel','Stimmt sogar. Ich hab es gesehen.']])},
-   {n:'Ziehbrunnen',r:[444,200,152,196],act:()=>{if(f().stein)return F('Der alte Ziehbrunnen. Später steht hier mal ein Springbrunnen.');talk(f().seil?[['funzel','Wir haben ja jetzt ein Seil!']]:[['','Ein alter Ziehbrunnen. Das Seil ist gerissen.'],['funzel','Und da unten im Schacht … leuchtet was! Ganz hell, wie ein kleiner Stern.']])},use:{seil:brunnen}},
+   {n:'Ziehbrunnen',r:[444,200,152,196],act:()=>{const o=f();if(o.stein)return F('Der alte Ziehbrunnen. Später steht hier mal ein Springbrunnen.');if(o.seilDran)return F('Das Seil hängt dran, aber die Kurbel ist festgerostet. Die rührt sich keinen Millimeter.');talk(o.seil?[['funzel','Wir haben ja jetzt ein Seil!']]:[['','Ein alter Ziehbrunnen. Das Seil ist gerissen, und die Kurbel ist ganz rostig.'],['funzel','Und da unten im Schacht … leuchtet was! Ganz hell, wie ein kleiner Stern.']])},use:{seil:seilDran,oel:oelDran}},
    {n:'Bäumchen',r:[284,256,40,70],act:()=>F('Ein winziges Bäumchen. Wetten, das wird mal der große Baum am Marktplatz?')},
    {n:'Schafe',r:[70,370,140,70],act:()=>F('Mäh! Damals grasten hier noch Schafe. Mitten auf dem Marktplatz.')},
    {n:'Uhrmacherei',r:[690,228,54,99],go:'werkstattD'}];
@@ -68,8 +69,8 @@ const scenes={
   enter:()=>{if(!f().amalie)amalieTalk()},
   draw:()=>ART.werkstatt({person:'amalie',laterne:f().funke?'lit':'blank',knopf:true}),
   hs:()=>[
-   {n:'Amalie',r:[548,140,132,290],act:amalieTalk,use:{stein:finale},no:()=>talk([['amalie','Hübsch! Aber für meine Laterne brauche ich etwas ganz Besonderes.']])},
-   {n:'Laterne',r:[356,190,80,80],act:()=>talk(f().funke?[['funzel','Hallo, kleines Ich!']]:[['','Eine halbfertige Laterne. Ohne Licht und ohne Gesicht.'],['funzel','Die kommt mir irgendwie … bekannt vor.']]),use:{stein:finale}},
+   {n:'Amalie',r:[548,140,132,290],act:amalieTalk,use:{stein:finale,schnur:dochtGeben},no:()=>talk([['amalie','Hübsch! Aber für meine Laterne brauche ich etwas ganz Besonderes.']])},
+   {n:'Laterne',r:[356,190,80,80],act:()=>talk(f().funke?[['funzel','Hallo, kleines Ich!']]:[['','Eine halbfertige Laterne. Ohne Licht und ohne Gesicht.'],['funzel','Die kommt mir irgendwie … bekannt vor.']]),use:{stein:finale,schnur:dochtGeben}},
    {n:'Zur Wiese',r:[0,380,160,70],go:'marktD',arrow:[40,420,'l']}]}
 };
 const zurueck={markt:'marktD',werkstatt:'werkstattD',marktD:'markt',werkstattD:'werkstatt'};
@@ -90,13 +91,21 @@ function josefTalk(){
  talk([['josef','Grüß Gott! Ich bin Josef, Zimmermann auf Wanderschaft. Ich richte hier die erste Bäckerei von Kleinbrunn auf.'],['josef','Aber mein guter Hammer ist weg! Gestern hab ich drüben beim Uhrmacher-Fräulein ein Regal angeschlagen – seitdem ist er verschwunden.'],['funzel','Partner … in Herrn Linsners Werkstatt hängt ein uralter Hammer an der Wand. Ob das etwa …?']])}
 function hammerZurueck(){drop('hammer');f().seil=1;give('seil');render();
  talk([['josef','Mein Hammer! Aber … wieso ist der so alt und rostig? Als hätt er hundert Jahre irgendwo gehangen.'],['funzel','Ähm … lange Geschichte.'],['josef','Hauptsache, er haut! Hier, zum Dank: mein Seil. Das brauch ich jetzt nicht mehr.']])}
-function brunnen(){if(f().stein)return;drop('seil');f().stein=1;give('stein');render();sfx('magic');
- talk([['','Du knotest das Seil an die Kurbel und lässt den Eimer in den Schacht hinunter. Kurbel, kurbel …'],['','Als der Eimer wieder oben ist, liegt darin ein Stein, der leuchtet wie ein kleiner Stern.'],['funzel','Ein Sternenstein! Ich spür ganz genau, dass der was mit mir zu tun hat.']])}
+function seilDran(){const o=f();if(o.seilDran)return;drop('seil');o.seilDran=1;render();sfx('step');
+ if(o.geoelt)return brunnen([['','Du knotest das Seil an die frisch geölte Kurbel.']]);
+ talk([['','Du knotest das Seil an die Kurbel und willst den Eimer hinunterlassen …'],['','Knirsch! Die Kurbel ist festgerostet. Sie bewegt sich keinen Millimeter.'],['funzel','So ein Mist! Da bräuchten wir einen Tropfen Öl.']])}
+function oelDran(){const o=f();if(o.geoelt)return;drop('oel');o.geoelt=1;render();sfx('step');
+ if(o.seilDran)return brunnen([['','Ein Tropfen Uhrmacheröl hier, ein Tropfen da … Quiiietsch – die Kurbel dreht sich wieder!']]);
+ talk([['','Ein Tropfen Uhrmacheröl hier, ein Tropfen da … Quiiietsch – die Kurbel dreht sich wieder!'],['funzel','Jetzt fehlt nur noch ein Seil.']])}
+function brunnen(pre){const o=f();o.stein=1;give('stein');render();sfx('magic');
+ talk(pre.concat([['','Du lässt den Eimer in den Schacht hinunter. Kurbel, kurbel …'],['','Als der Eimer wieder oben ist, liegt darin ein Stein, der leuchtet wie ein kleiner Stern.'],['funzel','Ein Sternenstein! Ich spür ganz genau, dass der was mit mir zu tun hat.']]))}
 function amalieTalk(){
  if(f().funke)return talk([['amalie','Die beste Laterne, die ich je gebaut habe! Danke, ihr zwei.']]);
- if(f().amalie)return talk([['amalie','Für den Funken brauche ich einen Sternenstein. Einer soll tief unten im alten Ziehbrunnen liegen – aber das Seil ist gerissen.']]);
+ if(f().amalie)return talk([['amalie',f().docht?'Jetzt fehlt nur noch der Sternenstein aus dem alten Ziehbrunnen. Mit meinem Öl dreht sich die Kurbel bestimmt wieder.':'Für meine Laterne fehlen mir noch zwei Dinge: ein Docht aus dicker Baumwollschnur und ein Sternenstein aus dem alten Ziehbrunnen.']]);
  f().amalie=1;
- talk([['amalie','Oh! Besuch? Herein, herein! … Na, so was: Die Laterne an deinem Gürtel sieht ja aus wie meine!'],['funzel','Ähm … reiner Zufall!'],['amalie','Ich baue eine ganz besondere Laterne. Eine, die denken und sprechen kann. Ein Freund für alle Kinder in Kleinbrunn.'],['amalie','Dafür brauche ich einen Sternenstein. Nur sein Funke ist stark genug, und er hält über hundert Jahre.'],['amalie','Einer soll tief unten im alten Ziehbrunnen liegen. Aber das Seil ist gerissen.']])}
+ talk([['amalie','Oh! Besuch? Herein, herein! … Na, so was: Die Laterne an deinem Gürtel sieht ja aus wie meine!'],['funzel','Ähm … reiner Zufall!'],['amalie','Ich baue eine ganz besondere Laterne. Eine, die denken und sprechen kann. Ein Freund für alle Kinder in Kleinbrunn.'],['amalie','Dafür brauche ich einen Sternenstein. Nur sein Funke ist stark genug, und er hält über hundert Jahre.'],['amalie','Einer soll tief unten im alten Ziehbrunnen liegen. Aber das Seil ist gerissen.'],['amalie','Und einen Docht bräuchte ich auch noch, aus dicker Baumwollschnur. Die ist hier in Kleinbrunn gerade nirgends zu kriegen.'],['funzel','Baumwollschnur? In Herrn Linsners Schublade liegt doch immer welche … nur eben hundert Jahre später.']])}
+function dochtGeben(){const o=f();if(o.docht)return;drop('schnur');o.docht=1;give('oel');render();sfx('get');
+ talk([['amalie','Baumwollschnur! Genau richtig für einen Docht. Wo hast du die nur her?'],['funzel','Aus … der Zukunft. Sozusagen.'],['amalie','Du bist mir ein Schelm! Zum Dank bekommst du mein Uhrmacheröl. Ein Tropfen, und jedes Zahnrad läuft wie neu.']])}
 function finale(){if(!FZ.gate())return;drop('stein');f().funke=1;f().flacker=0;render();save();sfx('end');flash('#ffd46b');
  talk([['amalie','Ein Sternenstein! Ihr habt ihn gefunden! Dann wollen wir mal …'],['','Amalie setzt den Stein vorsichtig in die Laterne. Ein Funke springt über – und die Laterne leuchtet!'],['amalie','Jetzt fehlt nur noch ein Gesicht. Wie soll sie wohl aussehen?'],['funzel','Na, äh … vielleicht so ungefähr wie ich?'],['amalie','Perfekt! Fröhliche Augen und ein Lächeln.'],()=>{render()},['','Amalie malt der Laterne ein Gesicht. Die Laterne blinzelt – und sagt: „Hallo?“'],['funzel','Hallo, kleines Ich! … Partner, das ist so verrückt. Und schau mich an: Ich flackere nicht mehr! Ich fühl mich wie neu!'],['amalie','Willkommen auf der Welt, kleine Laterne. Wie soll ich dich nennen? Hm … Funzel!'],['','Die Zeituhr surrt. Hundert Jahre sausen vorbei – und ihr steht wieder in Herrn Linsners Werkstatt.'],()=>{S.scene='werkstatt';render()},['linsner','Funzel! Du strahlst ja heller als je zuvor!'],['funzel','Das hab ich einer klugen Uhrmacherin zu verdanken. Und meinem allerbesten Partner.'],()=>showEnd('Ihr habt in {min} Funzels Funken gerettet – mit einem Zimmermannshammer, einem Sternenstein und einer Zeituhr.')])}
 function hint(){const o=f();
@@ -107,8 +116,11 @@ function hint(){const o=f();
  if(!o.v_md)return 'Die Zeituhr tickt wieder. Drück unten auf „Zeitsprung“, am besten auf dem Marktplatz.';
  if(!o.josef)return 'Sprich mit dem Zimmermann auf der Wiese von damals.';
  if(!o.seil){if(!o.hammer)return 'Josef sucht seinen Hammer. In der Gegenwart hängt bei Herrn Linsner ein uralter Hammer an der Wand. Erzähl ihm von Josef!';return 'Spring zurück in die Vergangenheit und gib Josef seinen Hammer.'}
- if(!o.stein)return 'Mit Josefs Seil kannst du den Eimer aus dem Ziehbrunnen holen.';
  if(!o.amalie)return 'In der Uhrmacherei von damals arbeitet jemand an einer Laterne …';
+ if(!o.stein){
+  if(!o.docht){if(has('schnur'))return 'Gib Amalie die Baumwollschnur für den Docht.';if(!o.seilDran&&has('seil'))return 'Knote Josefs Seil an den Ziehbrunnen.';return o.schubOffen?'In Herrn Linsners Schublade (in der Gegenwart) liegt die Baumwollschnur.':'Amalie braucht Baumwollschnur. Schau in der Gegenwart mal in Herrn Linsners Schublade.'}
+  if(!o.seilDran)return has('seil')?'Knote Josefs Seil an den Ziehbrunnen.':'Mit Josefs Seil kannst du den Eimer aus dem Ziehbrunnen holen.';
+  return 'Die Kurbel am Ziehbrunnen ist eingerostet. Amalies Uhrmacheröl hilft!'}
  return 'Gib Amalie den Sternenstein!'}
 
 window.ART4={josef,josefHead,sheep};
@@ -128,6 +140,7 @@ FZ.add({n:4,funken:[['markt',120,330],['werkstatt',742,300],['marktD',640,412],[
   knopf:{n:'Knopfglas',ic:()=>`<rect x="16" y="10" width="32" height="46" rx="6" class="k-glass" fill-opacity=".8" ${OL}/><rect x="14" y="6" width="36" height="8" rx="3" ${k('metal2')}/>`+[[24,30,'red'],[38,26,'yellow'],[28,44,'blue'],[40,42,'green'],[32,34,'pink']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" ${k(c)}/>`).join('')},
   hammer:{n:'Alter Hammer',ic:()=>`<g transform="rotate(-35 32 32)"><rect x="28" y="20" width="8" height="40" rx="3" ${k('wood')}/><rect x="14" y="10" width="36" height="14" rx="3" ${k('metal2')}/>${ln('M20 14 l3 6 M40 14 l-2 7',1.5)}</g>`},
   seil:{n:'Josefs Seil',ic:()=>`${thick('M14 48 C4 30 30 14 40 26 C52 40 30 52 22 40 C14 28 40 18 52 30','wood3',4)}`},
+  schnur:{n:'Baumwollschnur',ic:FZ.IC.schnur},oel:{n:'Uhrmacheröl',ic:FZ.IC.oel},
   stein:{n:'Sternenstein',ic:()=>`<circle cx="32" cy="32" r="26" fill="#fff3a0" opacity=".35"/><path d="M32 10 L38 26 L54 28 L42 40 L46 56 L32 48 L18 56 L22 40 L10 28 L26 26Z" ${k('yellow')}/><circle cx="32" cy="34" r="5" fill="#fff"/>`}},
  recipes:{'uhr+zeiger':()=>{drop('uhr');drop('zeiger');f().uhrHeil=1;give('zeituhr');sfx('magic');talk([['','Klick! Der goldene Zeiger rastet ein, und die Zeituhr beginnt leise zu ticken.'],['funzel','Sie geht wieder! Unten ist ein neuer Knopf aufgetaucht: Zeitsprung. Am besten probieren wir ihn auf dem Marktplatz aus.']])}},
  scenes,hint,

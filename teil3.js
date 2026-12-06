@@ -33,8 +33,8 @@ function jahrmarkt(m,o=f()){let s=`<rect width="800" height="450" ${kn('sky')}/>
  s+=`<rect x="380" y="290" width="90" height="110" ${k('wallBlue')}/><path d="M370 292 L425 258 L480 292Z" ${k('roofBlue')}/><rect x="392" y="306" width="66" height="44" ${k('dark')}/>`;
  if(!m)s+=`<g transform="translate(425 346) scale(.75)">${oleHead()}</g>`;else s+=`<text x="425" y="333" text-anchor="middle" font-size="11" font-weight="700" font-family="Fredoka,sans-serif" fill="#ddd">ZU</text>`;
  s+=`<rect x="392" y="350" width="66" height="10" ${k('wood3')}/>`+txt(425,383,12,'RIESENRAD','white');
- s+=`<rect x="474" y="310" width="26" height="34" rx="3" ${k('metal')}/>${(m&&!o.sicherung)?`<rect x="481" y="318" width="12" height="18" rx="3" ${k('yellow')}/><circle cx="487" cy="327" r="10" fill="#ffe45a" opacity=".4"/>`:(!m&&o.rad)?`<rect x="481" y="318" width="12" height="18" rx="3" ${k('yellow')}/>`:`<rect x="481" y="318" width="12" height="18" rx="3" ${k('dark')}/>`}`;
- s+=`<rect x="370" y="380" width="8" height="30" ${k('metal2')}/><circle cx="374" cy="378" r="7" ${k('red')}/>`;
+ s+=`<rect x="474" y="310" width="26" height="34" rx="3" ${k('metal')}/>${(m&&!o.sicherung)?`<rect x="481" y="318" width="12" height="18" rx="3" ${k('yellow')}/><circle cx="487" cy="327" r="10" fill="#ffe45a" opacity=".4"/>`:(!m&&o.strom)?`<rect x="481" y="318" width="12" height="18" rx="3" ${k('yellow')}/>`:`<rect x="481" y="318" width="12" height="18" rx="3" ${k('dark')}/>`}`;
+ s+=(m?!o.hebelgriff:o.griff)?`<rect x="370" y="380" width="8" height="30" ${k('metal2')}/><circle cx="374" cy="378" r="7" ${k('red')}/>`:`<rect x="370" y="396" width="8" height="14" ${k('metal2')}/>`;
  // Losbude
  s+=`<rect x="510" y="270" width="110" height="130" ${k('wood')}/><path d="M500 272 h130 v-30 h-130z" ${k('tent2')}/>${[0,1,2,3,4].map(i=>`<rect x="${500+i*26}" y="242" width="13" height="30" ${kn('tent')}/>`).join('')}<path d="M500 272 ${[0,1,2,3,4].map(i=>`q6.5 12 13 0 q6.5 12 13 0`).join(' ')}" ${k('tent2')}/>`;
  s+=`<rect x="522" y="290" width="86" height="56" ${k('dark')}/>`+(m?'':`<g transform="translate(565 340) scale(.62)">${lotteHead()}</g>`)+`<rect x="514" y="346" width="102" height="12" ${k('wood3')}/>`+txt(565,384,13,'LOSE','red');
@@ -84,8 +84,9 @@ const scenes={
   draw:()=>jahrmarkt(false),
   hs:()=>{const a=[
    {n:'Riesenrad',r:[80,56,280,290],act:()=>F(f().rad?'Das Riesenrad dreht sich! Hui!':'Das Riesenrad steht still. Ganz schön hoch, das Ding.')},
-   {n:'Ole am Riesenrad',r:[384,296,84,64],act:oleTalk,use:{sicherung:sicherungEin},no:()=>talk([['ole','Nee, danke. Ich brauch eine Sicherung, sonst nix.']])},
-   {n:'Sicherungskasten',r:[470,304,34,46],act:()=>F(f().rad?'Die Spiegel-Sicherung sitzt drin. Läuft!':'Im Sicherungskasten steckt eine durchgebrannte, schwarze Sicherung.'),use:{sicherung:sicherungEin}},
+   {n:'Ole am Riesenrad',r:[384,296,84,64],act:oleTalk,use:{sicherung:sicherungEin,hebelgriff:griffEin},no:()=>talk([['ole','Nee, danke. Ich brauch eine Sicherung, sonst nix.']])},
+   {n:'Sicherungskasten',r:[470,304,34,46],act:()=>F(f().strom?'Die Spiegel-Sicherung sitzt drin. Strom ist da!':'Im Sicherungskasten steckt eine durchgebrannte, schwarze Sicherung.'),use:{sicherung:sicherungEin}},
+   {n:'Starthebel',r:[356,366,36,48],act:()=>F(f().griff?'Der Starthebel mit dem roten Griff. Steht auf „AN“.':'Der Starthebel vom Riesenrad. Der Griff ist abgebrochen – nur ein Stummel ist übrig.'),use:{hebelgriff:griffEin}},
    {n:'Losbude',r:[504,240,124,160],go:'losbude'},
    {n:'Zauberzelt',r:[636,140,154,262],go:'zelt'},
    {n:'Luftballons',r:[438,130,54,70],act:()=>F('Luftballons! Rot, Blau und Gelb – wie die drei Grundfarben aus Kleinbrunn.')}];
@@ -125,7 +126,7 @@ const scenes={
   hs:()=>{const a=[
    {n:'Spiegel-Riesenrad',r:[80,56,280,290],act:()=>F(f().rad?'Das Spiegelrad hat sich mitgedreht! Mümmels Gondel ist jetzt ganz unten.':'Das Spiegel-Riesenrad steht still. Hier drüben dreht sich nichts von allein.')},
    {n:'Leeres Kassenhäuschen',r:[384,296,84,64],act:()=>F('Niemand da. Auf dieser Seite gibt es keinen Ole – nur sein Häuschen.')},
-   {n:'Hebel',r:[360,364,30,50],act:()=>F('Der Hebel klemmt. Auf der Spiegelseite bewegt sich nur etwas, wenn es sich drüben bei uns bewegt …')},
+   {n:'Hebel',r:[360,364,30,50],act:()=>{const o=f();if(o.hebelgriff)return F('Nur noch der Stummel. Den Griff haben wir.');if(!o.strom&&!o.oleGriff)return F('Der Hebel klemmt. Auf der Spiegelseite bewegt sich nur etwas, wenn es sich drüben bei uns bewegt …');o.hebelgriff=1;give('hebelgriff');render();sfx('get');talk([['','Der Hebel klemmt zwar – aber der rote Griff lässt sich abschrauben. Dreh, dreh … ab!'],['funzel','Ein Spiegel-Griff für Oles Starthebel. Hier drüben vermisst ihn keiner.']])}},
    {n:'Zum Spiegelzelt',r:[636,140,154,262],go:'zeltM'}];
    if(!f().sicherung)a.push({n:'Sicherungskasten',r:[470,304,34,46],act:()=>{f().sicherung=1;give('sicherung');render();talk([['','Im Spiegel-Sicherungskasten leuchtet eine nagelneue Sicherung. Du nimmst sie heraus.'],['funzel','Hier drüben braucht die doch eh keiner.']])}});
    if(!f().muemmel){const top=!f().rad;a.push({n:'Mümmel',c:top?[220,72,34]:[220,370,34],act:()=>{if(top)return F('Mümmel zittert ganz oben in der Gondel. Viel zu hoch, da kommen wir nicht hin!');talk([['muemmel','… *schnupper* …'],['funzel','Er traut sich nicht raus. Vielleicht mit etwas Leckerem?']])},use:{karotte:()=>{if(top)return F('So hoch kann ich nicht werfen.');drop('karotte');f().muemmel=1;give('muemmel');render();sfx('magic');talk([['muemmel','*Schnupper* … *knabber knabber* …'],['','Mümmel hoppelt aus der Gondel und kuschelt sich in deine Arme.'],['funzel','Hab ich dich! Jetzt aber schnell zurück zu Fabulon.']])}}})}
@@ -152,9 +153,17 @@ function spiegel(){
  talk([['','Du stellst dich vor den Spiegel und rufst laut:'],['','„RÜBENMUS!“'],['','Das Glas beginnt zu wabern und zu glitzern …'],['fabulon','Es funktioniert! Schnell, holt Mümmel!'],()=>go('zeltM')])}
 function oleTalk(){
  if(f().rad)return talk([['ole','Läuft wie geschmiert! Komisch nur, dass auf der Sicherung alles spiegelverkehrt steht.']]);
+ if(f().strom){f().oleGriff=1;return talk([['ole','Strom ist da! Jetzt fehlt nur noch der Griff vom Starthebel. Den hat gestern ein Lausbub abgebrochen.'],['ole','Ohne Griff kann ich das Rad nicht starten. Und einen neuen gibt’s erst nächste Woche. Wie immer.']])}
  talk([['ole','Moin! Das Riesenrad? Steht still. Die Sicherung ist durchgebrannt, und Ersatz kommt erst nächste Woche.'],['ole','Ohne Strom dreht sich hier gar nix.']])}
-function sicherungEin(){if(f().rad)return;drop('sicherung');f().rad=1;render();sfx('step');
- talk([['ole','Eine Sicherung! Wo hast du die denn her? Die ist ja spiegelverkehrt beschriftet … Egal, passt!'],['','Klack! Das Riesenrad brummt los und dreht sich langsam im Kreis.'],['funzel','Wenn sich das Rad hier dreht … dreht sich das Spiegelrad drüben vielleicht mit!']])}
+function sicherungEin(){const o=f();if(o.strom)return;drop('sicherung');o.strom=1;render();sfx('step');
+ const L=[['ole','Eine Sicherung! Wo hast du die denn her? Die ist ja spiegelverkehrt beschriftet … Egal, passt!'],['','Klack! Die Lichter am Riesenrad gehen an.']];
+ if(o.griff)return talk(L.concat(radLos()));
+ o.oleGriff=1;talk(L.concat([['ole','Strom ist da! Aber starten kann ich trotzdem nicht. Der Griff vom Starthebel ist abgebrochen – ein Lausbub hat gestern dran rumgerissen.'],['funzel','Ein Griff … Auf der Spiegelseite stand doch auch so ein Hebel!']]))}
+function griffEin(){const o=f();if(o.griff)return;drop('hebelgriff');o.griff=1;render();sfx('step');
+ const L=[['','Der Spiegel-Griff passt genau auf den Stummel. Klick!'],['ole','Na, so was! Mein Griff – nur dass „AN“ und „AUS“ spiegelverkehrt draufstehen.']];
+ if(o.strom)return talk(L.concat(radLos()));
+ talk(L.concat([['ole','Aber ohne Sicherung kein Strom. Und ohne Strom dreht sich hier gar nix.']]))}
+function radLos(){const o=f();o.rad=1;return [()=>{render();sfx('step')},['','Ole legt den Hebel um. Das Riesenrad brummt los und dreht sich langsam im Kreis.'],['funzel','Wenn sich das Rad hier dreht … dreht sich das Spiegelrad drüben vielleicht mit!']]}
 function finale(){if(!FZ.gate())return;drop('muemmel');f().ende=1;render();save();sfx('end');
  talk([['fabulon','MÜMMEL! Mein lieber, kleiner Mümmel!'],['muemmel','*schnupper* *glücklich*'],['fabulon','Ihr habt ihn gerettet! Meine Damen und Herren – die Vorstellung findet DOCH statt!'],['','Fabulon zaubert Mümmel aus dem Hut, lässt Tauben flattern und Sterne regnen. Der ganze Jahrmarkt jubelt.'],['fabulon','Und mein Ehrengast ist eine kleine, sprechende Laterne!'],['funzel','Ich? Oh … *leuchtet rot* Danke schön! Gut gemacht, Partner!'],()=>showEnd('Ihr habt Mümmel in {min} aus der Spiegelwelt geholt – mit einer Karotte, einem Handspiegel und viel Köpfchen.')])}
 function hint(){const o=f();
@@ -168,7 +177,8 @@ function hint(){const o=f();
   return 'Jetzt kennst du das Zauberwort. Tipp auf den Zauberspiegel!'}
  if(!o.v_jm)return 'Geh durch den Spiegel und schau dich auf dem Spiegel-Jahrmarkt um.';
  if(!o.muemmel){
-  if(!o.rad){if(!o.sicherung)return 'Auf der Spiegelseite steckt im Sicherungskasten eine heile Sicherung.';return 'Bring die Spiegel-Sicherung zu Ole am echten Riesenrad.'}
+  if(!o.rad){if(!o.strom){if(!o.sicherung)return 'Auf der Spiegelseite steckt im Sicherungskasten eine heile Sicherung.';return 'Bring die Spiegel-Sicherung zu Ole am echten Riesenrad.'}
+   if(has('hebelgriff'))return 'Steck den Spiegel-Griff auf Oles Starthebel.';return 'Oles Starthebel hat keinen Griff mehr. Auf der Spiegelseite steht derselbe Hebel – noch mit Griff!'}
   if(!o.karotte)return 'Mümmel ist scheu. In Fabulons Zylinder steckt eine Karotte.';
   return 'Mümmels Gondel ist jetzt unten. Lock ihn mit der Karotte!'}
  return 'Bring Mümmel zurück zu Fabulon!'}
@@ -187,6 +197,7 @@ FZ.add({n:3,funken:[['jahrmarkt',462,232],['losbude',712,262],['zelt',84,300],['
   muenze:{n:'Taler',ic:()=>`<circle cx="32" cy="32" r="20" ${k('brass')}/><circle cx="32" cy="32" r="14" fill="none" stroke="#2a2630" stroke-width="2"/>${txt(32,39,18,'T')}`},
   handspiegel:{n:'Handspiegel',ic:()=>`<rect x="28" y="38" width="8" height="22" rx="3" ${k('pink')}/><ellipse cx="32" cy="24" rx="16" ry="20" ${k('pink')}/><ellipse cx="32" cy="24" rx="11" ry="15" ${k('glass')}/><path d="M26 16 l5 -5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`},
   sicherung:{n:'Spiegel-Sicherung',ic:()=>`<circle cx="32" cy="32" r="22" fill="#ffe45a" opacity=".35"/><rect x="20" y="12" width="24" height="40" rx="6" ${k('yellow')}/><rect x="24" y="8" width="16" height="6" ${k('metal')}/><rect x="24" y="50" width="16" height="6" ${k('metal')}/>${ln('M28 22 l8 8 l-8 8',2.5)}`},
+  hebelgriff:{n:'Spiegel-Hebelgriff',ic:()=>`<rect x="28" y="26" width="8" height="32" rx="2" ${k('metal2')}/><circle cx="32" cy="22" r="14" ${k('red')}/><path d="M25 16 q4 -5 9 -5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
   muemmel:{n:'Mümmel',ic:()=>`<g transform="translate(32 38) scale(.75)">${muemmel(true)}</g>`}},
  scenes,hint,
  intro:[['','Der große Jahrmarkt ist in Kleinbrunn!'],['funzel','Riesenrad, Losbude und ein echtes Zauberzelt! Partner, das wird ein Spaß!'],['funzel','Heute Abend tritt der berühmte Zauberer Fabulon auf. Aber … warum ist sein Zelt so still? Da stimmt doch was nicht.']]});
